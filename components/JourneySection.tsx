@@ -118,10 +118,17 @@ export function JourneySection() {
                 id="journey-title"
                 data-journey-heading
               >
-                {copy.journeyTitle}
+                {copy.journeyTitle}<span className="text-[var(--voltage-violet)]">.</span>
               </h2>
               <p>{copy.journeyIntro}</p>
             </div>
+            {/* Section numeral in the brand gradient: fills the tall sticky column on desktop. */}
+            <span
+              className="pointer-events-none hidden select-none bg-[linear-gradient(160deg,rgba(134,47,231,0.3),rgba(189,143,240,0.08)_78%)] bg-clip-text text-[clamp(9rem,15vw,15rem)] font-semibold leading-[0.8] tracking-[-0.1em] text-transparent lg:block"
+              aria-hidden="true"
+            >
+              03
+            </span>
           </div>
         </aside>
 

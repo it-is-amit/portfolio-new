@@ -80,18 +80,24 @@
         transparent 36%
       ),
       linear-gradient(135deg, var(--lavender-field), var(--fog));
+    /* Lavender, not off-white: the white timeline cards need a tinted field to stand out on. */
     --gradient-journey-glow:
       radial-gradient(
-        ellipse at 88% 14%,
-        rgba(134, 47, 231, 0.04),
-        transparent 23%
+        ellipse at 90% 6%,
+        rgba(134, 47, 231, 0.17),
+        transparent 44%
       ),
       radial-gradient(
-        ellipse at 8% 84%,
-        rgba(189, 143, 240, 0.025),
-        transparent 19%
+        ellipse at 4% 62%,
+        rgba(173, 109, 244, 0.2),
+        transparent 40%
       ),
-      var(--surface-warm);
+      radial-gradient(
+        ellipse at 70% 100%,
+        rgba(189, 143, 240, 0.22),
+        transparent 46%
+      ),
+      linear-gradient(180deg, #f3ecfc 0%, #efe4fc 52%, #ebdafd 100%);
     --gradient-night-atmosphere:
       radial-gradient(
         ellipse at 86% 6%,
@@ -2590,8 +2596,7 @@
     color: var(--journey-text);
   }
 
-  .journey-section .section-marker,
-  .journey-section .journey-card__period {
+  .journey-section .section-marker {
     color: var(--journey-muted);
   }
 
@@ -2632,8 +2637,8 @@
   .journey-side__heading > p:last-child {
     max-width: 335px;
     margin: 0;
-    color: var(--journey-muted);
-    font-size: 13px;
+    color: var(--graphite);
+    font-size: 15px;
     line-height: 1.65;
   }
 
@@ -2651,10 +2656,10 @@
     border-radius: var(--shape-radius-pill);
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--journey-text) 6%, transparent),
-      color-mix(in srgb, var(--journey-text) 14%, transparent) 22%,
-      color-mix(in srgb, var(--journey-text) 12%, transparent) 78%,
-      color-mix(in srgb, var(--journey-text) 5%, transparent)
+      color-mix(in srgb, var(--voltage-violet) 18%, transparent),
+      color-mix(in srgb, var(--voltage-violet) 62%, transparent) 18%,
+      color-mix(in srgb, var(--lavender-mist) 58%, transparent) 78%,
+      color-mix(in srgb, var(--lavender-mist) 12%, transparent)
     );
     content: "";
     pointer-events: none;
@@ -2670,15 +2675,17 @@
     margin: 0 0 var(--journey-timeline-gap);
     padding: clamp(18px, 2.2vw, 28px) clamp(20px, 2.4vw, 32px);
     overflow: visible;
-    border: 1px solid rgba(95, 37, 158, 0.11);
+    border: 1px solid rgba(134, 47, 231, 0.16);
     border-radius: var(--shape-radius-xl);
     color: var(--journey-text);
+    /* Opaque (the cards overlap as a deck), with a clear lavender corner glow. */
     background:
-      radial-gradient(ellipse at 100% 0%, rgba(134, 47, 231, 0.045), transparent 46%),
-      linear-gradient(145deg, #ffffff 0%, #fbfaf8 74%, #f7f3fc 100%);
+      radial-gradient(ellipse at 100% 0%, rgba(173, 109, 244, 0.2), transparent 50%),
+      radial-gradient(ellipse at 0% 100%, rgba(235, 218, 253, 0.7), transparent 55%),
+      linear-gradient(150deg, #ffffff 0%, #fbf8ff 60%, #f4ecfe 100%);
     box-shadow:
-      0 16px 36px rgba(17, 24, 39, 0.075),
-      0 3px 10px rgba(95, 37, 158, 0.035),
+      0 18px 40px rgba(95, 37, 158, 0.12),
+      0 3px 10px rgba(95, 37, 158, 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.96);
     transform-origin: center top;
     transition:
@@ -2723,7 +2730,7 @@
   .journey-card::before {
     position: absolute;
     inset: 0 28px auto;
-    height: 2px;
+    height: 3px;
     border-radius: 0 0 var(--shape-radius-pill) var(--shape-radius-pill);
     background: linear-gradient(
       90deg,
@@ -2742,8 +2749,22 @@
     left: calc(-1 * var(--journey-rail-gap));
     width: var(--journey-rail-gap);
     height: 1px;
-    background: color-mix(in srgb, var(--journey-text) 16%, transparent);
+    background: color-mix(in srgb, var(--voltage-violet) 45%, transparent);
     pointer-events: none;
+  }
+
+  /* A node on the rail where each card connects. */
+  .journey-card__connector::before {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid #f6f0fe;
+    border-radius: 50%;
+    background: var(--voltage-violet);
+    box-shadow: 0 0 0 3px rgba(134, 47, 231, 0.16);
+    content: "";
   }
 
   .journey-card__topline,
@@ -2771,17 +2792,22 @@
     min-width: 30px;
     min-height: 26px;
     place-items: center;
-    border: 1px solid rgba(95, 37, 158, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: var(--shape-radius-pill);
-    background: var(--surface-soft);
-    color: var(--accent-deep);
+    background: linear-gradient(135deg, var(--voltage-violet), var(--ultra-violet));
+    box-shadow: 0 6px 14px rgba(95, 37, 158, 0.24);
+    color: var(--pure-white);
     font-size: 9px;
     letter-spacing: 0.04em;
   }
 
   .journey-card__period {
     max-width: 80%;
-    color: var(--journey-muted-strong);
+    padding: 4px 11px;
+    border: 1px solid rgba(134, 47, 231, 0.14);
+    border-radius: var(--shape-radius-pill);
+    background: rgba(235, 218, 253, 0.6);
+    color: var(--ultra-violet);
     font-size: 12px;
     letter-spacing: 0;
     text-align: right;
@@ -3237,7 +3263,7 @@
     }
 
     .journey-side__heading > p:last-child {
-      font-size: 12px;
+      font-size: 14px;
     }
 
     .journey-card-stack {

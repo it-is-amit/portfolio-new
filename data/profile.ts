@@ -2,7 +2,7 @@ export const profile = {
   name: "Amit Verma",
   title: "Senior Frontend Developer",
   phone: "+91 78916 72932",
-  avatar: "https://media.licdn.com/dms/image/v2/D5603AQHkQ_1csElxbg/profile-displayphoto-crop_800_800/B56aFFzbtlHQAI-/0/1792172476100?e=1794441600&v=beta&t=XL4yICAd8t95Vr_PTmDKX3JOT_2mbDBhgHJ8o5peD9Y",
+  avatar: "https://media.licdn.com/dms/image/v2/D5603AQHkQ_1csElxbg/profile-displayphoto-scale_100_100/B56aFFzbtlHQAY-/0/1792172476100?e=1797465600&v=beta&t=C5d5htGyfkwEwt5YV-64c52O5EnrobHTMaHkQsccf50",
   location: "Kota, India",
   email: "amverma1204t@gmail.com",
   experienceYears: 5,
@@ -22,7 +22,7 @@ export const profile = {
     resume: "https://ik.imagekit.io/g947cuvcp/Amit_Verma_Frontend_Developer.pdf",
   },
   hero: {
-    headline: ["Senior", "Frontend Developer"],
+    headline: ["Design-minded", "Frontend Developer"],
     roleLabel: "Senior Frontend Developer",
     portfolioLabel: "PORTFOLIO 2026",
     /** Value line under the headline: built only from facts above (stack, 5K to 50K+ users). */

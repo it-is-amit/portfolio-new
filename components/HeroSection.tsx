@@ -134,8 +134,10 @@ export function HeroSection({ introReady }: HeroSectionProps) {
             ref={titleRef}
             aria-label={profile.hero.headline.join(" ")}
           >
-            {profile.hero.headline[0]}{" "}
-            <span className="text-[var(--ultra-violet)]">{profile.hero.headline[1]}</span>
+            {/* nowrap: never split "Design-minded" at its hyphen; from sm up the role stays on one line too,
+                so the heading reads "Design-minded / Frontend Developer". */}
+            <span className="whitespace-nowrap">{profile.hero.headline[0]}</span>{" "}
+            <span className="text-[var(--ultra-violet)] sm:whitespace-nowrap">{profile.hero.headline[1]}</span>
           </h1>
           <p className="mx-auto mt-4 max-w-[720px] max-lg:text-balance text-sm font-medium leading-relaxed text-[var(--graphite)] sm:mt-5 sm:text-lg" data-hero-enter>
             {profile.hero.tagline}
