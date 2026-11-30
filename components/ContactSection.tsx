@@ -2,7 +2,11 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { ContactForm } from "@/components/ContactForm";
+import { CopyButton } from "@/components/ui/copy-button";
 import { GlassButton } from "@/components/ui/glass-button";
+import { LocalTime } from "@/components/ui/local-time";
+import { Magnetic } from "@/components/ui/magnetic";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { copy, profile } from "@/data/profile";
 import { gsap, registerGsapPlugins, revealSectionHeading } from "@/lib/gsap-client";
@@ -55,27 +59,36 @@ export function ContactSection() {
             React / Next.js roles at product companies, in India and remote.
           </p>
 
-          <a
-            className="group mx-auto mt-7 flex w-fit max-w-full items-center justify-center gap-3 border-b border-[rgba(17,24,39,0.28)] pb-2 text-[clamp(1rem,3vw,2rem)] font-medium tracking-[-0.045em] text-[var(--midnight-ink)] transition-[border-color,color] duration-200 hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] active:text-[var(--voltage-violet)] motion-reduce:transition-none sm:mt-9"
-            href={`mailto:${profile.email}`}
-            data-contact-reveal
-          >
-            <span className="break-all">{profile.email}</span>
-            <ArrowUpRight className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" size={23} aria-hidden="true" />
-          </a>
-
-          <div className="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 font-mono text-[9px] uppercase tracking-[0.08em]" data-contact-reveal>
-            <GlassButton
-              className="group"
-              href={profile.links.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${copy.downloadResume} (PDF, opens in a new tab)`}
-              size="compact"
-              variant="secondary"
+          <div className="mx-auto mt-7 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-3 sm:mt-9" data-contact-reveal>
+            <a
+              className="group flex w-fit max-w-full items-center justify-center gap-3 border-b border-[rgba(17,24,39,0.28)] pb-2 text-[clamp(1rem,3vw,2rem)] font-medium tracking-[-0.045em] text-[var(--midnight-ink)] transition-[border-color,color] duration-200 hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] active:text-[var(--voltage-violet)] motion-reduce:transition-none"
+              href={`mailto:${profile.email}`}
             >
-              {copy.downloadResume}<ArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" size={13} aria-hidden="true" />
-            </GlassButton>
+              <span className="break-all">{profile.email}</span>
+              <ArrowUpRight className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" size={23} aria-hidden="true" />
+            </a>
+            <CopyButton value={profile.email} label={`${copy.copyEmail} address`} />
+          </div>
+
+          <div className="mt-7 flex flex-col items-center gap-4 sm:flex-row sm:gap-6" data-contact-reveal>
+            <LocalTime />
+            <Magnetic>
+              <GlassButton
+                className="group font-mono uppercase"
+                href={profile.links.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${copy.downloadResume} (PDF, opens in a new tab)`}
+                size="compact"
+                variant="secondary"
+              >
+                {copy.downloadResume}<ArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" size={13} aria-hidden="true" />
+              </GlassButton>
+            </Magnetic>
+          </div>
+
+          <div className="mx-auto mt-12 w-full max-w-[720px] sm:mt-16" data-contact-reveal>
+            <ContactForm />
           </div>
         </div>
       </div>

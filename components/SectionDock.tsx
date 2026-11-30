@@ -8,6 +8,7 @@ import type { LiquidGlass as LiquidGlassSurface, LiquidGlassMaterial } from "app
 import { navigation } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { useLenis } from "@/components/SmoothScrollProvider";
+import { queueIdleTask, whenEngaged, whenIntroDone } from "@/lib/idle";
 
 const icons = {
   hero: Home,
@@ -63,23 +64,33 @@ export function SectionDock() {
       if (!glassElement) return;
 
       try {
-        const { LiquidGlass } = await import("apple-liquid-glass-webgl");
-        if (!mounted || !glassElement) return;
-
-        surface = new LiquidGlass(glassElement, {
-          backdrop: "auto",
-          tint: 0.72,
-          tintTone: darkBackdropRef.current ? "dark" : "light",
-          frost: 0,
-          material: dockGlassMaterial,
-          live: false,
-          maxDpr: 2,
-          bleed: 44,
-          zIndex: -1,
-          respectReducedTransparency: true,
-          // Keep the non-WebGL surface in sync with the same light/dark theme.
-          fallback: (element) => element.classList.add("section-dock__surface--fallback"),
+        // Decoration over a solid fallback: start it after the intro and the first interaction (or a
+        // few idle seconds), in an idle period (see lib/idle).
+        await whenIntroDone();
+        await whenEngaged();
+        surface = await queueIdleTask(async () => {
+          const { LiquidGlass } = await import("apple-liquid-glass-webgl");
+          if (!mounted || !glassElement) return null;
+          return new LiquidGlass(glassElement, {
+            backdrop: "auto",
+            tint: 0.72,
+            tintTone: darkBackdropRef.current ? "dark" : "light",
+            frost: 0,
+            material: dockGlassMaterial,
+            live: false,
+            maxDpr: 2,
+            bleed: 44,
+            zIndex: -1,
+            respectReducedTransparency: true,
+            // Keep the non-WebGL surface in sync with the same light/dark theme.
+            fallback: (element) => element.classList.add("section-dock__surface--fallback"),
+          });
         });
+        if (!surface) return;
+        if (!mounted) {
+          surface.destroy();
+          return;
+        }
         glassRef.current = surface;
 
         const readySurface = await surface.ready;
@@ -93,10 +104,9 @@ export function SectionDock() {
       }
     };
 
-    const frame = window.requestAnimationFrame(() => void mountGlass());
+    void mountGlass();
     return () => {
       mounted = false;
-      window.cancelAnimationFrame(frame);
       surface?.destroy();
       glassRef.current = null;
     };
@@ -214,7 +224,7 @@ export function SectionDock() {
           className={`section-dock__hero-backdrop${heroDockBackdrop ? " section-dock__hero-backdrop--visible" : ""}`}
           aria-hidden="true"
         />
-        <span className="section-dock__surface pointer-events-none absolute inset-0 rounded-full" data-dock-glass aria-hidden="true" />
+        <span className="section-dock__surface pointer-events-none absolute inset-0 rounded-full [&>canvas]:animate-glass-in motion-reduce:[&>canvas]:animate-none" data-dock-glass aria-hidden="true" />
         {navigation.map((item) => {
           const Icon = icons[item.id];
           const active = activeId === item.id;

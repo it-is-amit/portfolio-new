@@ -26,12 +26,14 @@ export function ExperienceStory({ introReady }: ExperienceStoryProps) {
     >
       {/* --hero-surface: the card's light tone, a soft lavender a step darker than the page ivory so the card reads as distinct.
           The overlay below uses the same colour as rgba (no color-mix: the glass buttons' backdrop parser can't read it). */}
-      <div className="relative isolate h-full min-h-0 w-full overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[var(--hero-surface)] [--hero-surface:#e6dff3]" data-hero-card>
+      <div className="relative isolate h-full min-h-0 w-full overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[var(--hero-surface)] [--hero-surface:#e6dff3]" data-hero-card data-glass-host>
         <ShaderCanvas
           className="pointer-events-none absolute inset-0 h-full w-full"
           colors={HERO_SHADER_COLORS}
           resolution={0.62}
           stillTime={4}
+          // Under the intro loader the shader holds its first frame; it starts moving as the curtain lifts.
+          frozen={!introReady}
         />
         <div
           className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[rgba(230,223,243,0.34)] via-[rgba(230,223,243,0.08)] to-[rgba(230,223,243,0.48)]"

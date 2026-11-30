@@ -59,7 +59,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       ScrollTrigger.refresh();
     };
 
-    const handleResize = () => {
+    // Fonts, images and resizes can land within a few frames of each other: one refresh covers them all.
+    // (ScrollTrigger already refreshes itself on the window `load` event.)
+    const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(refresh, 120);
     };
@@ -68,7 +70,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     const watchImages = () => {
       for (const image of Array.from(document.images)) {
         if (image.complete) continue;
-        const listener = () => refresh();
+        const listener = () => scheduleRefresh();
         image.addEventListener("load", listener, { once: true });
         image.addEventListener("error", listener, { once: true });
         imageListeners.push({ image, listener });
@@ -76,17 +78,15 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
 
     createLenis();
-    if (document.fonts?.ready) void document.fonts.ready.then(refresh);
+    if (document.fonts?.ready) void document.fonts.ready.then(scheduleRefresh);
     watchImages();
-    window.addEventListener("load", refresh, { once: true });
-    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("resize", scheduleRefresh, { passive: true });
     reducedMotion.addEventListener("change", handleMotionPreference);
 
     return () => {
       destroyed = true;
       window.clearTimeout(refreshTimer);
-      window.removeEventListener("load", refresh);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", scheduleRefresh);
       reducedMotion.removeEventListener("change", handleMotionPreference);
       for (const { image, listener } of imageListeners) {
         image.removeEventListener("load", listener);

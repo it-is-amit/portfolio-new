@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  /* Liquid-glass canvases fade in over their styled fallback instead of popping in. */
+  --animate-glass-in: glass-in 420ms ease-out both;
+  @keyframes glass-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
 @theme inline {
   --radius-md: var(--shape-radius-md);
   --font-sans: var(--font-bricolage);
@@ -96,8 +105,7 @@
       ),
       linear-gradient(135deg, var(--midnight-ink), var(--midnight-ink));
 
-    --font-bricolage: "Bricolage Grotesque Variable";
-    --font-plex-mono: "IBM Plex Mono";
+    /* --font-bricolage and --font-plex-mono come from next/font (app/fonts.ts) on <html>. */
     --font-body: var(--font-bricolage), "Arial", sans-serif;
     --font-mono: var(--font-plex-mono), "SFMono-Regular", Consolas, monospace;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

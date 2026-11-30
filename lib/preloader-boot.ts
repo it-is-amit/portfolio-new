@@ -7,6 +7,7 @@
  * - Drives the counter and progress line itself until React hydrates and takes over from `window.__preloader.value`.
  * - Starts every load at the top (the loader hands off into the hero intro), unless the URL targets a #section.
  * - Failsafe: if the app never hydrates, the loader removes itself.
+ * - Home page only: other routes (the 404 page) have no loader.
  */
 export const PRELOADER_ATTRIBUTE = "data-preloader";
 
@@ -24,6 +25,8 @@ declare global {
 
 export const preloaderBootScript = `(function () {
   try {
+    // The loader lives on the home page only (the 404 page has none to drive).
+    if (location.pathname !== "/") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var root = document.documentElement;
     root.setAttribute("${PRELOADER_ATTRIBUTE}", "run");

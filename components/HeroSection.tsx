@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { ArrowDownRight, Download, Star } from "lucide-react";
 import { AwardBadge } from "@/components/ui/award-badge";
 import { GlassButton } from "@/components/ui/glass-button";
+import { Magnetic } from "@/components/ui/magnetic";
 import { copy, profile } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { gsap, registerGsapPlugins } from "@/lib/gsap-client";
@@ -101,17 +102,29 @@ export function HeroSection({ introReady }: HeroSectionProps) {
     >
       <div className="grid h-full min-h-0 place-items-center pt-[76px] pb-[76px] sm:pt-[88px] sm:pb-[88px]">
         <div className="w-full max-w-[1020px] text-center">
-          {/* Same metallic plate as the Journey award cards (gold tone), with tilt scaled for a chip. */}
-          <AwardBadge
-            as="div"
-            tone="gold"
-            tilt={0.55}
-            className="hero-experience-chip mx-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)]"
-            data-hero-enter
-          >
-            <Star className="size-3.5 shrink-0 text-[#74490d]" fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
-            <span>{profile.experienceYears} years of experience</span>
-          </AwardBadge>
+          <div className="flex flex-wrap items-center justify-center gap-2" data-hero-enter>
+            {/* Same metallic plate as the Journey award cards (gold tone), with tilt scaled for a chip. */}
+            <AwardBadge
+              as="div"
+              tone="gold"
+              tilt={0.55}
+              className="hero-experience-chip inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)]"
+            >
+              <Star className="size-3.5 shrink-0 text-[#74490d]" fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
+              <span>{profile.experienceYears} years of experience</span>
+            </AwardBadge>
+            {/* Availability, as stated in the Contact section; jumps there. */}
+            <a
+              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/55 px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)] shadow-[0_8px_22px_rgba(95,37,158,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-white hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              href="#contact"
+            >
+              <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                <span className="absolute inset-0 rounded-full bg-[#10b981] opacity-60 motion-safe:animate-ping" />
+                <span className="relative size-2 rounded-full bg-[#10b981]" />
+              </span>
+              {profile.hero.availability}
+            </a>
+          </div>
           <h1
             className="mx-auto mt-4 max-w-[1100px] text-center text-[clamp(2.5rem,6vw,6.25rem)] md:max-lg:text-[clamp(3.5rem,9.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.085em] text-[var(--midnight-ink)] normal-case sm:mt-6"
             id="hero-title"
@@ -125,20 +138,24 @@ export function HeroSection({ introReady }: HeroSectionProps) {
             {profile.hero.tagline}
           </p>
           <div className="mx-auto mt-4 flex w-full max-w-[360px] flex-col justify-center gap-2 sm:mt-6 sm:w-auto sm:max-w-none sm:flex-row" data-hero-enter>
-            <GlassButton
-              href={profile.links.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${copy.downloadResume} (PDF, opens in a new tab)`}
-              variant="primary"
-              className="w-full min-h-10 sm:min-h-11 sm:w-auto"
-            >
-              {copy.downloadResume}<Download size={15} aria-hidden="true" />
-            </GlassButton>
+            <Magnetic className="w-full sm:w-auto">
+              <GlassButton
+                href={profile.links.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${copy.downloadResume} (PDF, opens in a new tab)`}
+                variant="primary"
+                className="w-full min-h-10 sm:min-h-11 sm:w-auto"
+                liveFps={10}
+              >
+                {copy.downloadResume}<Download size={15} aria-hidden="true" />
+              </GlassButton>
+            </Magnetic>
             <GlassButton
               href="#journey"
               variant="secondary"
               className="w-full min-h-10 sm:min-h-11 sm:w-auto"
+              liveFps={10}
             >
               View journey<ArrowDownRight size={16} aria-hidden="true" />
             </GlassButton>

@@ -25,8 +25,14 @@ export const profile = {
     headline: ["Senior", "Frontend Developer"],
     roleLabel: "Senior Frontend Developer",
     portfolioLabel: "PORTFOLIO 2026",
-    tagline: "Amit Verma’s portfolio of polished React and Next.js experiences, built to perform.",
+    /** Value line under the headline: built only from facts above (stack, 5K to 50K+ users). */
+    tagline: "I design and build fast React and Next.js products used by 5K to 50K+ people.",
+    /** Same availability the Contact section states ("Open to Senior Frontend roles"). */
+    availability: "Open to new roles",
   },
+  /** Shown as live local time next to the contact details. */
+  timeZone: "Asia/Kolkata",
+  timeZoneLabel: "IST",
   copyright: "© 2026 Amit Verma",
 } as const;
 
@@ -48,6 +54,10 @@ export const copy = {
   stackEyebrow: "02 / Tools & Tech",
   stackTitle: "Tools & Tech",
   downloadResume: "Download Resume",
+  copyEmail: "Copy email",
+  copied: "Copied",
+  contactFormTitle: "Send a message",
+  contactFormIntro: "Tell me about the role or project. It goes straight to my inbox.",
 } as const;
 
 export const navigation = [

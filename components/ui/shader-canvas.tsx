@@ -17,6 +17,11 @@ interface ShaderCanvasProps {
   stillTime?: number;
   /** Show compile or link errors over the fallback. */
   showErrors?: boolean;
+  /**
+   * Hold the first frame without animating (e.g. while the intro loader covers the canvas), so the
+   * GPU and main thread stay free for loading. Animation resumes as soon as it turns false.
+   */
+  frozen?: boolean;
   onError?: (message: string) => void;
   onStatusChange?: (status: ShaderCanvasStatus) => void;
   /** Give the canvas an accessible image label. Omit for decorative backgrounds. */
@@ -94,6 +99,7 @@ export function ShaderCanvas({
   resolution = 0.65,
   stillTime = 4,
   showErrors = false,
+  frozen = false,
   onError,
   onStatusChange,
   label,
@@ -106,6 +112,11 @@ export function ShaderCanvas({
   const [status, setStatus] = useState<ShaderCanvasStatus>("starting");
   const [error, setError] = useState<string | null>(null);
   const colourKey = JSON.stringify(colors);
+  const frozenRef = useRef(frozen);
+
+  useEffect(() => {
+    frozenRef.current = frozen;
+  }, [frozen]);
 
   useEffect(() => {
     callbacks.current = { onError, onStatusChange };
@@ -309,8 +320,9 @@ export function ShaderCanvas({
         return;
       }
       // A parent can freeze the shader (e.g. while it is blurred during the hero exit) by setting
-      // data-paused="true" on the canvas: the loop keeps ticking cheaply but skips all GL work.
-      if (canvas.dataset.paused === "true") {
+      // data-paused="true" on the canvas, or with the `frozen` prop: the loop keeps ticking cheaply
+      // but skips all GL work.
+      if (canvas.dataset.paused === "true" || frozenRef.current) {
         lastFrame = now;
         frame = window.requestAnimationFrame(loop);
         return;
