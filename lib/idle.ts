@@ -69,14 +69,40 @@ export function whenEngaged(fallbackMs = 4000): Promise<void> {
   return engaged;
 }
 
+const SCROLL_EVENTS = ["scroll", "wheel", "touchmove"] as const;
+let lastScrollAt = 0;
+let trackingScroll = false;
+
+/**
+ * Resolves once the page has not scrolled for `quietMs`. Start-up work that costs a few frames
+ * (compiling a glass shader) waits for a pause, so it never lands in the middle of a scroll, where
+ * a dropped frame is most visible.
+ */
+export function whenScrollIdle(quietMs = 220): Promise<void> {
+  if (!trackingScroll) {
+    trackingScroll = true;
+    const mark = () => { lastScrollAt = performance.now(); };
+    SCROLL_EVENTS.forEach((type) => window.addEventListener(type, mark, { capture: true, passive: true }));
+  }
+  return new Promise((resolve) => {
+    const check = () => {
+      const wait = lastScrollAt + quietMs - performance.now();
+      if (wait <= 0) resolve();
+      else window.setTimeout(check, wait + 16);
+    };
+    check();
+  });
+}
+
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
- * Runs tasks one at a time, each in its own idle period, so several expensive initialisations
- * (each glass surface compiles shaders and paints its backdrop) never pile into one long task.
+ * Runs tasks one at a time, each in its own idle period while the page is not scrolling, so several
+ * expensive initialisations (each glass surface compiles shaders and paints its backdrop) never pile
+ * into one long task or interrupt a scroll.
  */
 export function queueIdleTask<T>(task: () => T | Promise<T>): Promise<T> {
-  const run = queue.then(() => idle()).then(task);
+  const run = queue.then(() => whenScrollIdle()).then(() => idle()).then(task);
   queue = run.catch(() => undefined);
   return run;
 }

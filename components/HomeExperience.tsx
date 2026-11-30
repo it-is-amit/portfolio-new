@@ -5,7 +5,10 @@ import { MotionConfig } from "motion/react";
 import { ContactSection } from "@/components/ContactSection";
 import { ExperienceStory } from "@/components/ExperienceStory";
 import { JourneySection } from "@/components/JourneySection";
-import UnfurlingGallery from "@/components/ui/3d-parallax-unfurling-gallery";
+// Selected Work is switched off for now (the code stays in components/ui/3d-parallax-unfurling-gallery.tsx).
+// To bring it back: restore this import, the <UnfurlingGallery /> line below and the "gallery" entry in
+// `navigation` (data/profile.ts) plus its icon in SectionDock, and renumber Contact to 05.
+// import UnfurlingGallery from "@/components/ui/3d-parallax-unfurling-gallery";
 import { Preloader } from "@/components/Preloader";
 import { ProfileNotch } from "@/components/ProfileNotch";
 import { SectionDock } from "@/components/SectionDock";
@@ -31,7 +34,7 @@ export function HomeExperience() {
             <ServicesSection />
             <StackSection />
             <JourneySection />
-            <UnfurlingGallery />
+            {/* <UnfurlingGallery /> */}
             <ContactSection />
             <SiteFooter />
           </main>

@@ -33,17 +33,22 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     const createLenis = () => {
       if (reducedMotion.matches || instanceRef.current) return;
+      // lerp 0.1 / multiplier 1 (Lenis' defaults): smooth, but the page follows the wheel closely.
+      // (0.065 / 0.82 trailed far behind the input, which read as lag, and made long sections slow.)
       const instance = new Lenis({
         autoRaf: false,
-        lerp: 0.065,
+        lerp: 0.1,
         smoothWheel: true,
         syncTouch: false,
-        wheelMultiplier: 0.82,
+        wheelMultiplier: 1,
       });
       instanceRef.current = instance;
       instance.on("scroll", ScrollTrigger.update);
       ticker = (time: number) => instance.raf(time * 1000);
-      gsap.ticker.add(ticker);
+      // Prioritised: Lenis scrolls at the start of each tick, before GSAP renders the scrubbed tweens.
+      // Otherwise its window.scrollTo() lands right after those tweens wrote their styles and forces
+      // an extra style + layout pass on every frame of a scroll.
+      gsap.ticker.add(ticker, false, true);
       gsap.ticker.lagSmoothing(0);
       setLenis(instance);
     };

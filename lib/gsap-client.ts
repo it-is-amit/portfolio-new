@@ -83,7 +83,8 @@ const HEADING_REVEAL = {
   /** Fires as the heading crosses into the lower part of the viewport, not once it is mid-screen. */
   start: "top 88%",
   y: 22,
-  blur: 12,
+  // Kept small: a blur is repainted on every frame of the reveal.
+  blur: 6,
   duration: 0.9,
   ease: "power3.out",
 } as const;

@@ -60,6 +60,9 @@ void main() {
 }
 `;
 
+/** ~30 fps cap for the drifting gradient (30 ms, so every second 60 Hz frame qualifies despite timing jitter). */
+const MIN_FRAME_MS = 30;
+
 const RESERVED_UNIFORMS = new Set(["u_time", "u_resolution", "u_pointer"]);
 
 function toRgb(
@@ -327,10 +330,15 @@ export function ShaderCanvas({
         frame = window.requestAnimationFrame(loop);
         return;
       }
+      // The gradient drifts slowly, so ~30 fps looks the same as 60 and halves the GPU work.
+      if (lastFrame && now - lastFrame < MIN_FRAME_MS) {
+        frame = window.requestAnimationFrame(loop);
+        return;
+      }
       if (lastFrame) elapsed += Math.min(0.1, (now - lastFrame) / 1000);
       lastFrame = now;
-      pointer.x += (pointer.targetX - pointer.x) * 0.06;
-      pointer.y += (pointer.targetY - pointer.y) * 0.06;
+      pointer.x += (pointer.targetX - pointer.x) * 0.12;
+      pointer.y += (pointer.targetY - pointer.y) * 0.12;
       render(elapsed);
       frame = window.requestAnimationFrame(loop);
     };

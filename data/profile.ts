@@ -56,8 +56,6 @@ export const copy = {
   downloadResume: "Download Resume",
   copyEmail: "Copy email",
   copied: "Copied",
-  contactFormTitle: "Send a message",
-  contactFormIntro: "Tell me about the role or project. It goes straight to my inbox.",
 } as const;
 
 export const navigation = [
@@ -65,8 +63,9 @@ export const navigation = [
   { id: "what-i-do", label: "What I Do", index: "01" },
   { id: "skills", label: "Tools & Tech", index: "02" },
   { id: "journey", label: "Journey", index: "03" },
-  { id: "gallery", label: "Gallery", index: "04" },
-  { id: "contact", label: "Contact", index: "05" },
+  // Selected Work is switched off for now (see components/HomeExperience.tsx).
+  // { id: "gallery", label: "Gallery", index: "04" },
+  { id: "contact", label: "Contact", index: "04" },
 ] as const;
 
 /** The four stages of the Capabilities scroll journey (sample concept product: the "Pulse" analytics dashboard). */

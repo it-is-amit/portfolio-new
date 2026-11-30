@@ -8,8 +8,10 @@ import type {
 } from "react";
 import type {
   LiquidGlass as LiquidGlassSurface,
+  LiquidGlassBackdropInput,
   LiquidGlassMaterial,
 } from "apple-liquid-glass-webgl";
+import { lightGlassBackdrop } from "@/lib/glass-backdrop";
 import { queueIdleTask, whenEngaged, whenIntroDone, whenNearViewport } from "@/lib/idle";
 
 type GlassButtonBaseProps = {
@@ -25,6 +27,17 @@ type GlassButtonBaseProps = {
    * `[data-glass-host]` is paused (`data-paused="true"`), the button is off-screen, or the tab is hidden.
    */
   liveFps?: number;
+  /**
+   * What the glass refracts. Never the library's DOM-reading `"auto"` (see lib/glass-backdrop):
+   * defaults to the light-section gradient; the hero passes its shader canvas.
+   */
+  backdrop?: LiquidGlassBackdropInput;
+  /**
+   * `false`: keep the styled CSS glass surface and never start WebGL. For buttons over a plain
+   * background, where refraction has nothing to bend: saves a WebGL context, a shader compile and
+   * repaints on scroll.
+   */
+  liquid?: boolean;
 };
 
 type GlassButtonLinkProps = Omit<
@@ -67,13 +80,15 @@ export function GlassButton({
   variant = "primary",
   size = "default",
   liveFps,
+  backdrop = lightGlassBackdrop,
+  liquid = true,
   ...elementProps
 }: GlassButtonProps) {
   const surfaceRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const element = surfaceRef.current;
-    if (!element) return;
+    if (!element || !liquid) return;
 
     let mounted = true;
     let glass: LiquidGlassSurface | null = null;
@@ -115,7 +130,7 @@ export function GlassButton({
 
           element.classList.remove("glass-button__surface--fallback");
           glass = new LiquidGlass(element, {
-            backdrop: "auto",
+            backdrop,
             tint: 0.52,
             tintTone: tone === "dark" ? "dark" : "light",
             frost: 0,
@@ -160,7 +175,7 @@ export function GlassButton({
       visibilityObserver?.disconnect();
       glass?.destroy();
     };
-  }, [tone, liveFps]);
+  }, [tone, liveFps, backdrop, liquid]);
 
   const controlClassName = `glass-button ${className}`.trim();
   const surface = (

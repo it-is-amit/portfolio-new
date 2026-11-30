@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { motion } from "motion/react";
-import { Home, Images, Mail, PanelsTopLeft, Route, Sparkles } from "lucide-react";
+import { Home, Mail, PanelsTopLeft, Route, Sparkles } from "lucide-react";
 import type { LiquidGlass as LiquidGlassSurface, LiquidGlassMaterial } from "apple-liquid-glass-webgl";
 import { navigation } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { useLenis } from "@/components/SmoothScrollProvider";
+import { tonePainter } from "@/lib/glass-backdrop";
 import { queueIdleTask, whenEngaged, whenIntroDone } from "@/lib/idle";
 
 const icons = {
@@ -15,7 +16,7 @@ const icons = {
   "what-i-do": PanelsTopLeft,
   skills: Sparkles,
   journey: Route,
-  gallery: Images,
+  // gallery: Images, (Selected Work is switched off for now; see components/HomeExperience.tsx)
   contact: Mail,
 } as const;
 
@@ -23,6 +24,8 @@ const targetId = (id: (typeof navigation)[number]["id"]) => id === "hero" ? "exp
 const dockSpring = { type: "spring" as const, stiffness: 420, damping: 38, mass: 0.9 };
 const dockIconSpring = { type: "spring" as const, stiffness: 320, damping: 24, mass: 0.65 };
 const scrollEase = (time: number) => 1 - Math.pow(1 - time, 4);
+/** Minimum time between active-section / dock-tone checks while scrolling. */
+const SCROLL_CHECK_MS = 100;
 
 const dockGlassMaterial = {
   refraction: 104,
@@ -46,7 +49,6 @@ const dockGlassMaterial = {
 export function SectionDock() {
   const [activeId, setActiveId] = useState<(typeof navigation)[number]["id"]>("hero");
   const [darkBackdrop, setDarkBackdrop] = useState(false);
-  const [heroTopGlassCorrection, setHeroTopGlassCorrection] = useState(false);
   const [heroDockBackdrop, setHeroDockBackdrop] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const lenis = useLenis();
@@ -72,7 +74,9 @@ export function SectionDock() {
           const { LiquidGlass } = await import("apple-liquid-glass-webgl");
           if (!mounted || !glassElement) return null;
           return new LiquidGlass(glassElement, {
-            backdrop: "auto",
+            // A gradient in the tone of the section behind the dock, never the DOM-reading "auto"
+            // (see lib/glass-backdrop): the dock sits over every scroll animation on the page.
+            backdrop: tonePainter(() => (darkBackdropRef.current ? "dark" : "light")),
             tint: 0.72,
             tintTone: darkBackdropRef.current ? "dark" : "light",
             frost: 0,
@@ -114,19 +118,18 @@ export function SectionDock() {
 
   useEffect(() => {
     darkBackdropRef.current = darkBackdrop;
-    glassRef.current?.update({ tintTone: darkBackdrop ? "dark" : "light" });
+    const surface = glassRef.current;
+    if (!surface) return;
+    surface.update({ tintTone: darkBackdrop ? "dark" : "light" });
+    // Repaint the backdrop gradient in the new tone.
+    surface.refresh();
   }, [darkBackdrop]);
-
-  useEffect(() => {
-    glassRef.current?.refresh();
-  }, [heroDockBackdrop]);
 
   useEffect(() => {
     const sections = navigation
       .map((item) => ({ item, element: document.getElementById(targetId(item.id)) }))
       .filter((entry): entry is { item: (typeof navigation)[number]; element: HTMLElement } => Boolean(entry.element));
     if (!sections.length) return;
-    const galleryHasDarkStage = !reducedMotion;
 
     const updateActiveSection = () => {
       const readingLine = window.innerHeight * 0.48;
@@ -158,23 +161,42 @@ export function SectionDock() {
           void root.offsetWidth;
           root.style.overflowY = overflow;
         }
-        const selectedWorkIsActive = galleryHasDarkStage && nextActive === "gallery";
+        // Selected Work (switched off for now) also turned the dock dark while its stage was active:
+        // const selectedWorkIsActive = !reducedMotion && nextActive === "gallery";
         const atLightHeroTop = nextActive === "hero" && window.scrollY <= 1;
         const showHeroDockBackdrop = nextActive === "hero";
-        setHeroTopGlassCorrection((current) => current === atLightHeroTop ? current : atLightHeroTop);
         setHeroDockBackdrop((current) => current === showHeroDockBackdrop ? current : showHeroDockBackdrop);
-        const dark = !atLightHeroTop && (darkSurface || selectedWorkIsActive);
+        const dark = !atLightHeroTop && darkSurface;
         setDarkBackdrop((current) => current === dark ? current : dark);
       }
     };
 
+    // Measuring every section and hit-testing under the dock reads layout, so it runs at most ~10 times
+    // a second while scrolling (plus once after the last scroll event), and just after a frame has
+    // rendered (rAF, then a task): layout is clean then, so the reads are cheap instead of forcing the
+    // style + layout pass that GSAP's writes for that frame have queued up.
     let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
+    let timer = 0;
+    let lastRun = 0;
+    const run = () => {
+      timer = 0;
+      lastRun = performance.now();
+      updateActiveSection();
+    };
+    const afterNextFrame = () => {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        updateActiveSection();
+        timer = window.setTimeout(run, 0);
       });
+    };
+    const onScroll = () => {
+      if (frame || timer) return;
+      const wait = SCROLL_CHECK_MS - (performance.now() - lastRun);
+      if (wait <= 0) afterNextFrame();
+      else timer = window.setTimeout(() => {
+        timer = 0;
+        afterNextFrame();
+      }, wait);
     };
 
     updateActiveSection();
@@ -182,6 +204,7 @@ export function SectionDock() {
     window.addEventListener("resize", updateActiveSection, { passive: true });
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", updateActiveSection);
     };
@@ -215,7 +238,6 @@ export function SectionDock() {
         aria-label="Explore portfolio sections"
         className="section-dock pointer-events-auto relative isolate flex max-w-full items-center gap-1 rounded-full p-1.5 sm:gap-1.5 sm:p-2 max-[400px]:gap-0.5 max-[400px]:p-1"
         data-dock-tone={darkBackdrop ? "dark" : "light"}
-        data-dock-at-hero-top={heroTopGlassCorrection ? "true" : undefined}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         transition={reducedMotion ? { duration: 0.16 } : dockSpring}

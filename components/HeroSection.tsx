@@ -5,6 +5,7 @@ import { ArrowDownRight, Download, Star } from "lucide-react";
 import { AwardBadge } from "@/components/ui/award-badge";
 import { GlassButton } from "@/components/ui/glass-button";
 import { Magnetic } from "@/components/ui/magnetic";
+import { heroGlassBackdrop } from "@/lib/glass-backdrop";
 import { copy, profile } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { gsap, registerGsapPlugins } from "@/lib/gsap-client";
@@ -56,15 +57,15 @@ export function HeroSection({ introReady }: HeroSectionProps) {
 
       // Exit: while the stage is sticky, the card shrinks, drifts up slightly, blurs and fades,
       // scrubbed by scroll (with light smoothing) so it finishes as the next section reaches the
-      // top. The fade completes a little before the end, so the incoming section's soft edge only
+      // top (no blur on phones). The fade completes a little before the end, so the incoming section's soft edge only
       // ever overlaps a faint, softened card. The WebGL background is frozen while the card is
       // blurred: a live shader under a CSS blur is the most expensive thing on the page.
       const heroCard = heroStage.querySelector<HTMLElement>("[data-hero-card]");
       const runway = heroStage.closest<HTMLElement>("[data-hero-runway]") ?? heroStage;
       if (heroCard) {
         const shader = heroCard.querySelector<HTMLCanvasElement>("canvas");
-        gsap.set(heroCard, { transformOrigin: "50% 50%", willChange: "transform, filter, opacity" });
-        gsap.timeline({
+        gsap.set(heroCard, { transformOrigin: "50% 50%", willChange: mobile ? "transform, opacity" : "transform, filter, opacity" });
+        const exit = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: runway,
@@ -80,8 +81,10 @@ export function HeroSection({ introReady }: HeroSectionProps) {
           },
         })
           .fromTo(heroCard, { scale: 1, yPercent: 0 }, { scale: mobile ? 0.86 : 0.8, yPercent: mobile ? -4 : -7, duration: 1, ease: "power1.out" }, 0)
-          .fromTo(heroCard, { filter: "blur(0px)" }, { filter: mobile ? "blur(8px)" : "blur(10px)", duration: 0.8, ease: "power1.in" }, 0)
           .fromTo(heroCard, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.62, ease: "power1.in" }, 0.08);
+        // A blur over a full-screen layer is the costliest effect to scrub: a light one on larger
+        // screens only; phones get the shrink and fade alone.
+        if (!mobile) exit.fromTo(heroCard, { filter: "blur(0px)" }, { filter: "blur(6px)", duration: 0.8, ease: "power1.in" }, 0);
         shaderCanvas = shader;
       }
 
@@ -147,6 +150,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
                 variant="primary"
                 className="w-full min-h-10 sm:min-h-11 sm:w-auto"
                 liveFps={10}
+                backdrop={heroGlassBackdrop}
               >
                 {copy.downloadResume}<Download size={15} aria-hidden="true" />
               </GlassButton>
@@ -156,6 +160,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
               variant="secondary"
               className="w-full min-h-10 sm:min-h-11 sm:w-auto"
               liveFps={10}
+                backdrop={heroGlassBackdrop}
             >
               View journey<ArrowDownRight size={16} aria-hidden="true" />
             </GlassButton>

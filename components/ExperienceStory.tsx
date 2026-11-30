@@ -30,7 +30,7 @@ export function ExperienceStory({ introReady }: ExperienceStoryProps) {
         <ShaderCanvas
           className="pointer-events-none absolute inset-0 h-full w-full"
           colors={HERO_SHADER_COLORS}
-          resolution={0.62}
+          resolution={0.5}
           stillTime={4}
           // Under the intro loader the shader holds its first frame; it starts moving as the curtain lifts.
           frozen={!introReady}
