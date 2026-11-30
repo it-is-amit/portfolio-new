@@ -33,17 +33,22 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     const createLenis = () => {
       if (reducedMotion.matches || instanceRef.current) return;
+      // lerp 0.1 / multiplier 1 (Lenis' defaults): smooth, but the page follows the wheel closely.
+      // (0.065 / 0.82 trailed far behind the input, which read as lag, and made long sections slow.)
       const instance = new Lenis({
         autoRaf: false,
-        lerp: 0.065,
+        lerp: 0.1,
         smoothWheel: true,
         syncTouch: false,
-        wheelMultiplier: 0.82,
+        wheelMultiplier: 1,
       });
       instanceRef.current = instance;
       instance.on("scroll", ScrollTrigger.update);
       ticker = (time: number) => instance.raf(time * 1000);
-      gsap.ticker.add(ticker);
+      // Prioritised: Lenis scrolls at the start of each tick, before GSAP renders the scrubbed tweens.
+      // Otherwise its window.scrollTo() lands right after those tweens wrote their styles and forces
+      // an extra style + layout pass on every frame of a scroll.
+      gsap.ticker.add(ticker, false, true);
       gsap.ticker.lagSmoothing(0);
       setLenis(instance);
     };
@@ -59,7 +64,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       ScrollTrigger.refresh();
     };
 
-    const handleResize = () => {
+    // Fonts, images and resizes can land within a few frames of each other: one refresh covers them all.
+    // (ScrollTrigger already refreshes itself on the window `load` event.)
+    const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(refresh, 120);
     };
@@ -68,7 +75,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     const watchImages = () => {
       for (const image of Array.from(document.images)) {
         if (image.complete) continue;
-        const listener = () => refresh();
+        const listener = () => scheduleRefresh();
         image.addEventListener("load", listener, { once: true });
         image.addEventListener("error", listener, { once: true });
         imageListeners.push({ image, listener });
@@ -76,17 +83,15 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
 
     createLenis();
-    if (document.fonts?.ready) void document.fonts.ready.then(refresh);
+    if (document.fonts?.ready) void document.fonts.ready.then(scheduleRefresh);
     watchImages();
-    window.addEventListener("load", refresh, { once: true });
-    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("resize", scheduleRefresh, { passive: true });
     reducedMotion.addEventListener("change", handleMotionPreference);
 
     return () => {
       destroyed = true;
       window.clearTimeout(refreshTimer);
-      window.removeEventListener("load", refresh);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", scheduleRefresh);
       reducedMotion.removeEventListener("change", handleMotionPreference);
       for (const { image, listener } of imageListeners) {
         image.removeEventListener("load", listener);

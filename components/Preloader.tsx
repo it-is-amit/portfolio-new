@@ -10,23 +10,25 @@ type PreloaderProps = {
   onReveal: () => void;
 };
 
-/** Longest the loader waits for fonts and the page `load` event before it finishes anyway. */
-const READY_CAP_MS = 2400;
+/** Longest the loader waits for the web fonts before it finishes anyway. */
+const READY_CAP_MS = 1400;
 const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
 
+/**
+ * The page is interactive once this component has hydrated, so the loader only waits for the fonts
+ * (the hero headline must not swap fonts as it is revealed). It no longer waits for the window `load`
+ * event: that also covers optional, lazily started work and kept the first view hidden for longer.
+ */
 function whenPageReady() {
   const fonts = document.fonts?.ready ?? Promise.resolve();
-  const load = document.readyState === "complete"
-    ? Promise.resolve()
-    : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
   const cap = new Promise<void>((resolve) => window.setTimeout(resolve, READY_CAP_MS));
-  return Promise.race([Promise.all([fonts, load]).then(() => undefined), cap]);
+  return Promise.race([fonts.then(() => undefined), cap]);
 }
 
 /**
  * Intro loader. It is visible from the first paint: `lib/preloader-boot.ts` (inline in <head>) switches it on and
  * runs the counter until this component hydrates and takes over. It plays on every load, counts up with the real
- * loading state (fonts + page load, capped), then lifts away with a curved edge while the hero animates in.
+ * loading state (hydration, then fonts, capped), then lifts away with a curved edge while the hero animates in.
  */
 export function Preloader({ onReveal }: PreloaderProps) {
   const rootRef = useRef<HTMLDivElement>(null);

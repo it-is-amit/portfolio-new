@@ -74,7 +74,29 @@ export function JourneySection() {
         });
       });
 
-      return () => media.revert();
+      // Spotlight position for the hovered card, written at most once per frame.
+      let spotFrame = 0;
+      let spotEvent: PointerEvent | null = null;
+      const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion;
+      const onPointerMove = (event: PointerEvent) => {
+        spotEvent = event;
+        if (spotFrame) return;
+        spotFrame = window.requestAnimationFrame(() => {
+          spotFrame = 0;
+          const card = (spotEvent?.target as Element | null)?.closest<HTMLElement>("[data-journey-card]");
+          if (!card || !spotEvent) return;
+          const box = card.getBoundingClientRect();
+          card.style.setProperty("--spot-x", `${Math.round(spotEvent.clientX - box.left)}px`);
+          card.style.setProperty("--spot-y", `${Math.round(spotEvent.clientY - box.top)}px`);
+        });
+      };
+      if (fineHover) stack.addEventListener("pointermove", onPointerMove, { passive: true });
+
+      return () => {
+        media.revert();
+        if (fineHover) stack.removeEventListener("pointermove", onPointerMove);
+        window.cancelAnimationFrame(spotFrame);
+      };
     }, section);
 
     return () => context.revert();
@@ -96,10 +118,17 @@ export function JourneySection() {
                 id="journey-title"
                 data-journey-heading
               >
-                {copy.journeyTitle}
+                {copy.journeyTitle}<span className="text-[var(--voltage-violet)]">.</span>
               </h2>
               <p>{copy.journeyIntro}</p>
             </div>
+            {/* Section numeral in the brand gradient: fills the tall sticky column on desktop. */}
+            <span
+              className="pointer-events-none hidden select-none bg-[linear-gradient(160deg,rgba(134,47,231,0.3),rgba(189,143,240,0.08)_78%)] bg-clip-text text-[clamp(9rem,15vw,15rem)] font-semibold leading-[0.8] tracking-[-0.1em] text-transparent lg:block"
+              aria-hidden="true"
+            >
+              03
+            </span>
           </div>
         </aside>
 
@@ -112,18 +141,23 @@ export function JourneySection() {
           >
             {journey.map((item, index) => (
               <li
-                className="journey-card max-md:h-auto max-md:min-h-0 md:max-lg:h-[220px] md:max-lg:min-h-[220px]"
+                className="journey-card group/card max-md:h-auto max-md:min-h-0 md:max-lg:h-[220px] md:max-lg:min-h-[220px]"
                 data-journey-card
                 data-stack-index={index}
                 key={item.id}
                 aria-labelledby={`journey-${item.id}`}
               >
                 <span className="journey-card__connector" aria-hidden="true" />
-                <div className="journey-card__topline">
+                {/* Cursor spotlight: a soft violet glow that follows the pointer (fine pointers only). */}
+                <span
+                  className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] opacity-0 transition-opacity duration-300 [background:radial-gradient(380px_circle_at_var(--spot-x,50%)_var(--spot-y,0%),rgba(173,109,244,0.14),transparent_62%)] group-hover/card:opacity-100 motion-reduce:hidden"
+                  aria-hidden="true"
+                />
+                <div className="journey-card__topline relative z-[1]">
                   <span className="journey-card__index">0{index + 1}</span>
                   <span className="journey-card__period">{item.period}</span>
                 </div>
-                <div className="journey-card__details">
+                <div className="journey-card__details relative z-[1]">
                   <h3 id={`journey-${item.id}`}>{item.role}</h3>
                   <p className="journey-card__company">{item.company}</p>
                   <p className="journey-card__description">{item.description}</p>

@@ -4,13 +4,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { SocialIcon, type SocialPlatform } from "@/components/ui/social-icon";
 
+/** Each network in its own brand colour: GitHub black, LinkedIn blue. */
 const socialLinks: Array<{
   platform: Exclude<SocialPlatform, "instagram">;
   label: string;
   href: string;
+  iconClass: string;
 }> = [
-  { platform: "github", label: "GitHub", href: profile.links.github },
-  { platform: "linkedin", label: "LinkedIn", href: profile.links.linkedin },
+  { platform: "github", label: "GitHub", href: profile.links.github, iconClass: "text-[#181717]" },
+  { platform: "linkedin", label: "LinkedIn", href: profile.links.linkedin, iconClass: "text-[#0A66C2]" },
 ];
 
 const profileInitials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -129,9 +131,9 @@ export function ProfileNotch() {
         <span className="mx-1 h-6 w-px shrink-0 bg-[rgba(95,37,158,0.16)]" aria-hidden="true" />
 
         <nav className="flex shrink-0 items-center gap-0.5" aria-label="Social links">
-          {socialLinks.map(({ platform, label, href }) => (
+          {socialLinks.map(({ platform, label, href, iconClass }) => (
             <a
-              className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+              className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
               href={href}
               key={platform}
               target="_blank"
@@ -139,7 +141,7 @@ export function ProfileNotch() {
               aria-label={`${label} profile (opens in a new tab)`}
               title={label}
             >
-              <SocialIcon platform={platform} className="size-4 text-[var(--ultra-violet)]" />
+              <SocialIcon platform={platform} className={`size-4 ${iconClass}`} />
             </a>
           ))}
         </nav>

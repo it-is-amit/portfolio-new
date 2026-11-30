@@ -1,7 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ChevronsDown } from "lucide-react";
 import { CapabilityPreview } from "@/components/CapabilityPreview";
+import { useLenis } from "@/components/SmoothScrollProvider";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { copy, type CapabilityStage } from "@/data/profile";
 import { clearCssVars, gsap, registerGsapPlugins, revealSectionHeading, ScrollTrigger, seedCssVars } from "@/lib/gsap-client";
@@ -36,6 +38,9 @@ const STAGE_UNITS = [0, 1.7, 4.7, 8] as const;
 const STAGE_STARTS = STAGE_UNITS.map((unit) => unit / 10);
 /** Progress after which the background is mostly dark (the section dock switches to dark glass). */
 const DARK_FROM = 0.53;
+/** "Skip animation" shows while the build plays, and steps away just before it finishes on its own. */
+const SKIP_UNTIL = 0.94;
+const skipEase = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (-2 * time + 2) ** 3 / 2);
 
 function subscribeToQuery(query: string) {
   return (onChange: () => void) => {
@@ -74,7 +79,30 @@ export function ServicesSection() {
   const multiplayer = useSyncExternalStore(subscribeToMultiplayerQuery, getMultiplayerSnapshot, getServerSnapshot);
   const [scrollStage, setScrollStage] = useState<CapabilityStage>(1);
   const [dark, setDark] = useState(false);
+  const [skipVisible, setSkipVisible] = useState(false);
+  const skipVisibleRef = useRef(false);
+  const lenis = useLenis();
   const stage = scrollMode ? scrollStage : 4;
+
+  // Skip: glide on to the next section (the build fast-forwards on the way, so the jump stays readable),
+  // then hand keyboard focus to that section, since this button hides once the build is over.
+  const skipBuild = () => {
+    const next = document.getElementById("skills") ?? sectionRef.current?.nextElementSibling;
+    if (!(next instanceof HTMLElement)) return;
+    const focusNext = () => {
+      if (!next.hasAttribute("tabindex")) next.setAttribute("tabindex", "-1");
+      next.focus({ preventScroll: true });
+    };
+    if (lenis) {
+      // An absolute page position, measured against the real scroll offset (Lenis' own element
+      // lookup uses its internal scroll value, which can trail the page after a native scroll).
+      const top = Math.round(next.getBoundingClientRect().top + window.scrollY);
+      lenis.scrollTo(top, { duration: 1.4, easing: skipEase, lock: true, force: true, onComplete: focusNext });
+    } else {
+      next.scrollIntoView({ behavior: "smooth", block: "start" });
+      focusNext();
+    }
+  };
 
   // Heading reveal lives in its own effect so a journey-mode change (e.g. a resize across the
   // 600px height threshold) never replays it.
@@ -158,7 +186,7 @@ export function ServicesSection() {
         { opacity: 1, filter: "blur(0px)" },
         {
           opacity: () => (shift > 0 ? 0 : 1),
-          filter: () => (shift > 0 ? "blur(8px)" : "blur(0px)"),
+          filter: () => (shift > 0 ? "blur(5px)" : "blur(0px)"),
           ease: "power1.in",
           scrollTrigger: { trigger: journey, start: "top top", end: () => `+=${Math.max(1, shift)}`, scrub: true, invalidateOnRefresh: true },
         },
@@ -208,6 +236,11 @@ export function ServicesSection() {
       // every tween below reads its start value from there and never needs a gsap.set().
 
       const sync = (progress: number) => {
+        const nextSkip = progress > 0 && progress < SKIP_UNTIL;
+        if (nextSkip !== skipVisibleRef.current) {
+          skipVisibleRef.current = nextSkip;
+          setSkipVisible(nextSkip);
+        }
         const next = stageFromProgress(progress);
         if (next !== scrollStageRef.current) {
           scrollStageRef.current = next;
@@ -481,6 +514,8 @@ export function ServicesSection() {
       cleanups.forEach((cleanup) => cleanup());
       context.revert();
       clearCssVars(journey);
+      skipVisibleRef.current = false;
+      setSkipVisible(false);
     };
   }, [reducedMotion, scrollMode, multiplayer]);
 
@@ -581,6 +616,30 @@ export function ServicesSection() {
               </figure>
             </div>
           </div>
+
+          {scrollMode ? (
+            <button
+              type="button"
+              onClick={skipBuild}
+              className={[
+                "absolute z-[3] inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 py-2 text-[12px] font-semibold tracking-[0.01em] shadow-[0_10px_26px_rgba(17,24,39,0.14)]",
+                "transition-[opacity,translate,background-color,color,border-color] duration-300 ease-out motion-reduce:transition-none",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)]",
+                // Beside the dock from tablet up; on phones centred just above it.
+                "right-[clamp(16px,3vw,40px)] bottom-[calc(max(14px,env(safe-area-inset-bottom))+15px)]",
+                "max-md:right-1/2 max-md:translate-x-1/2 max-md:bottom-[calc(max(14px,env(safe-area-inset-bottom))+72px)]",
+                dark
+                  ? "border-white/25 bg-[rgba(17,24,39,0.62)] text-white hover:bg-[rgba(17,24,39,0.82)]"
+                  : "border-[rgba(95,37,158,0.16)] bg-white/85 text-[var(--midnight-ink)] hover:bg-white hover:text-[var(--ultra-violet)]",
+                skipVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
+              ].join(" ")}
+              aria-hidden={skipVisible ? undefined : true}
+              tabIndex={skipVisible ? 0 : -1}
+            >
+              Skip animation
+              <ChevronsDown size={14} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       </div>
     </section>

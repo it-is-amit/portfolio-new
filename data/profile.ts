@@ -2,7 +2,7 @@ export const profile = {
   name: "Amit Verma",
   title: "Senior Frontend Developer",
   phone: "+91 78916 72932",
-  avatar: "https://media.licdn.com/dms/image/v2/D5603AQHkQ_1csElxbg/profile-displayphoto-crop_800_800/B56aFFzbtlHQAI-/0/1792172476100?e=1794441600&v=beta&t=XL4yICAd8t95Vr_PTmDKX3JOT_2mbDBhgHJ8o5peD9Y",
+  avatar: "https://media.licdn.com/dms/image/v2/D5603AQHkQ_1csElxbg/profile-displayphoto-scale_100_100/B56aFFzbtlHQAY-/0/1792172476100?e=1797465600&v=beta&t=C5d5htGyfkwEwt5YV-64c52O5EnrobHTMaHkQsccf50",
   location: "Kota, India",
   email: "amverma1204t@gmail.com",
   experienceYears: 5,
@@ -22,11 +22,17 @@ export const profile = {
     resume: "https://ik.imagekit.io/g947cuvcp/Amit_Verma_Frontend_Developer.pdf",
   },
   hero: {
-    headline: ["Senior", "Frontend Developer"],
+    headline: ["Design-minded", "Frontend Developer"],
     roleLabel: "Senior Frontend Developer",
     portfolioLabel: "PORTFOLIO 2026",
-    tagline: "Amit Verma’s portfolio of polished React and Next.js experiences, built to perform.",
+    /** Value line under the headline: built only from facts above (stack, 5K to 50K+ users). */
+    tagline: "I design and build fast React and Next.js products used by 5K to 50K+ people.",
+    /** Same availability the Contact section states ("Open to Senior Frontend roles"). */
+    availability: "Open to new roles",
   },
+  /** Shown as live local time next to the contact details. */
+  timeZone: "Asia/Kolkata",
+  timeZoneLabel: "IST",
   copyright: "© 2026 Amit Verma",
 } as const;
 
@@ -48,6 +54,8 @@ export const copy = {
   stackEyebrow: "02 / Tools & Tech",
   stackTitle: "Tools & Tech",
   downloadResume: "Download Resume",
+  copyEmail: "Copy email",
+  copied: "Copied",
 } as const;
 
 export const navigation = [
@@ -55,8 +63,9 @@ export const navigation = [
   { id: "what-i-do", label: "What I Do", index: "01" },
   { id: "skills", label: "Tools & Tech", index: "02" },
   { id: "journey", label: "Journey", index: "03" },
-  { id: "gallery", label: "Gallery", index: "04" },
-  { id: "contact", label: "Contact", index: "05" },
+  // Selected Work is switched off for now (see components/HomeExperience.tsx).
+  // { id: "gallery", label: "Gallery", index: "04" },
+  { id: "contact", label: "Contact", index: "04" },
 ] as const;
 
 /** The four stages of the Capabilities scroll journey (sample concept product: the "Pulse" analytics dashboard). */

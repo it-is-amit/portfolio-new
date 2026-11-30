@@ -17,6 +17,11 @@ interface ShaderCanvasProps {
   stillTime?: number;
   /** Show compile or link errors over the fallback. */
   showErrors?: boolean;
+  /**
+   * Hold the first frame without animating (e.g. while the intro loader covers the canvas), so the
+   * GPU and main thread stay free for loading. Animation resumes as soon as it turns false.
+   */
+  frozen?: boolean;
   onError?: (message: string) => void;
   onStatusChange?: (status: ShaderCanvasStatus) => void;
   /** Give the canvas an accessible image label. Omit for decorative backgrounds. */
@@ -54,6 +59,9 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }
 `;
+
+/** ~30 fps cap for the drifting gradient (30 ms, so every second 60 Hz frame qualifies despite timing jitter). */
+const MIN_FRAME_MS = 30;
 
 const RESERVED_UNIFORMS = new Set(["u_time", "u_resolution", "u_pointer"]);
 
@@ -94,6 +102,7 @@ export function ShaderCanvas({
   resolution = 0.65,
   stillTime = 4,
   showErrors = false,
+  frozen = false,
   onError,
   onStatusChange,
   label,
@@ -106,6 +115,11 @@ export function ShaderCanvas({
   const [status, setStatus] = useState<ShaderCanvasStatus>("starting");
   const [error, setError] = useState<string | null>(null);
   const colourKey = JSON.stringify(colors);
+  const frozenRef = useRef(frozen);
+
+  useEffect(() => {
+    frozenRef.current = frozen;
+  }, [frozen]);
 
   useEffect(() => {
     callbacks.current = { onError, onStatusChange };
@@ -309,16 +323,22 @@ export function ShaderCanvas({
         return;
       }
       // A parent can freeze the shader (e.g. while it is blurred during the hero exit) by setting
-      // data-paused="true" on the canvas: the loop keeps ticking cheaply but skips all GL work.
-      if (canvas.dataset.paused === "true") {
+      // data-paused="true" on the canvas, or with the `frozen` prop: the loop keeps ticking cheaply
+      // but skips all GL work.
+      if (canvas.dataset.paused === "true" || frozenRef.current) {
         lastFrame = now;
+        frame = window.requestAnimationFrame(loop);
+        return;
+      }
+      // The gradient drifts slowly, so ~30 fps looks the same as 60 and halves the GPU work.
+      if (lastFrame && now - lastFrame < MIN_FRAME_MS) {
         frame = window.requestAnimationFrame(loop);
         return;
       }
       if (lastFrame) elapsed += Math.min(0.1, (now - lastFrame) / 1000);
       lastFrame = now;
-      pointer.x += (pointer.targetX - pointer.x) * 0.06;
-      pointer.y += (pointer.targetY - pointer.y) * 0.06;
+      pointer.x += (pointer.targetX - pointer.x) * 0.12;
+      pointer.y += (pointer.targetY - pointer.y) * 0.12;
       render(elapsed);
       frame = window.requestAnimationFrame(loop);
     };

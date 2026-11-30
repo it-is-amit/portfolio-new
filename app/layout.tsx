@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
 import { profile } from "@/data/profile";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import { preloaderBootScript } from "@/lib/preloader-boot";
+import { bricolage, plexMono } from "./fonts";
 import "./globals.css";
 
 const siteName = `${profile.name} | Portfolio`;
@@ -74,7 +71,7 @@ const scrollbarClassName = [
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // suppressHydrationWarning: the inline preloader script sets `data-preloader` on <html> before hydration.
-    <html lang="en" className={scrollbarClassName} suppressHydrationWarning>
+    <html lang="en" className={`${bricolage.variable} ${plexMono.variable} ${scrollbarClassName}`} suppressHydrationWarning>
       <head>
         {/* Runs before the first paint so the intro loader shows from the very first frame. */}
         <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
