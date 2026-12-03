@@ -105,25 +105,25 @@ export function HeroSection({ introReady }: HeroSectionProps) {
     >
       <div className="grid h-full min-h-0 place-items-center pt-[76px] pb-[76px] sm:pt-[88px] sm:pb-[88px]">
         <div className="w-full max-w-[1020px] text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2" data-hero-enter>
+          <div className="flex flex-wrap items-center justify-center gap-2 max-sm:gap-1.5" data-hero-enter>
             {/* Same metallic plate as the Journey award cards (gold tone), with tilt scaled for a chip. */}
             <AwardBadge
               as="div"
               tone="gold"
               tilt={0.55}
-              className="hero-experience-chip inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)]"
+              className="hero-experience-chip inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)] max-sm:min-h-7 max-sm:py-1 max-sm:tracking-normal min-[380px]:max-sm:gap-1.5 min-[380px]:max-sm:px-2.5 min-[380px]:max-sm:text-[10.5px] max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-[10px]"
             >
-              <Star className="size-3.5 shrink-0 text-[#74490d]" fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
+              <Star className="size-3.5 max-sm:size-3 shrink-0 text-[#74490d]" fill="currentColor" strokeWidth={1.8} aria-hidden="true" />
               <span>{profile.experienceYears} years of experience</span>
             </AwardBadge>
             {/* Availability, as stated in the Contact section; jumps there. */}
             <a
-              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/55 px-4 py-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--midnight-ink)] shadow-[0_8px_22px_rgba(95,37,158,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-white hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/55 px-4 py-2 text-[12px] font-semibold tracking-[0.02em] max-sm:min-h-7 max-sm:py-1 max-sm:tracking-normal min-[380px]:max-sm:gap-1.5 min-[380px]:max-sm:px-2.5 min-[380px]:max-sm:text-[10.5px] max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-[10px] text-[var(--midnight-ink)] shadow-[0_8px_22px_rgba(95,37,158,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-white hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               href="#contact"
             >
-              <span className="relative flex size-2 shrink-0" aria-hidden="true">
+              <span className="relative flex size-2 max-sm:size-1.5 shrink-0" aria-hidden="true">
                 <span className="absolute inset-0 rounded-full bg-[#10b981] opacity-60 motion-safe:animate-ping" />
-                <span className="relative size-2 rounded-full bg-[#10b981]" />
+                <span className="relative size-2 max-sm:size-1.5 rounded-full bg-[#10b981]" />
               </span>
               {profile.hero.availability}
             </a>
