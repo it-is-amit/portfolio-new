@@ -18,6 +18,18 @@
 
   /* Springy ease with a little overshoot, for small hover / tap feedback. */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Case study covers: CSS (not JS) so they play from the first paint, with no flash before hydration. */
+  --animate-case-rise: case-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-case-phone: case-phone 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes case-rise {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes case-phone {
+    from { opacity: 0; transform: translateY(90px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
 @theme inline {
