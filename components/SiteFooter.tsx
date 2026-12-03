@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
-import { motion } from "motion/react";
 import { CopyButton } from "@/components/ui/copy-button";
 import { LocalTime } from "@/components/ui/local-time";
 import { SocialIcon, type SocialPlatform } from "@/components/ui/social-icon";
@@ -23,48 +22,41 @@ const socialAccents: Record<SocialPlatform, string> = {
   github: "#F0F6FC",
 };
 
-const socialSpring = { type: "spring" as const, stiffness: 440, damping: 18, mass: 0.72 };
+type FooterSocialLinkProps = (typeof footerSocials)[number];
 
-type FooterSocialLinkProps = (typeof footerSocials)[number] & { reducedMotion: boolean };
-
-function FooterSocialLink({ id, label, href, reducedMotion }: FooterSocialLinkProps) {
+function FooterSocialLink({ id, label, href }: FooterSocialLinkProps) {
   const icon = <span className="relative z-[1] grid place-items-center"><SocialIcon platform={id} /></span>;
   const style = { "--social-accent": socialAccents[id] } as CSSProperties;
-  const className = "footer-social group relative grid size-12 place-items-center rounded-full border border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150 transition-[transform,border-color,background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--lavender-mist)]";
-  const hover = reducedMotion ? undefined : { y: -5, scale: 1.09, rotate: id === "linkedin" ? -5 : 5 };
-  const tap = reducedMotion ? undefined : { scale: 0.94 };
+  const className = "footer-social group relative grid size-12 place-items-center rounded-full border border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_28px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150 [transition:translate_420ms_var(--ease-spring),scale_420ms_var(--ease-spring),rotate_420ms_var(--ease-spring),border-color_220ms_ease,background-color_220ms_ease,box-shadow_280ms_ease] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--lavender-mist)] motion-safe:hover:-translate-y-[5px] motion-safe:hover:scale-[1.09] motion-reduce:transition-none";
+  // Hover tilts away from its neighbours: LinkedIn (middle) leans left, the others right.
+  const tilt = id === "linkedin" ? "motion-safe:hover:-rotate-5" : "motion-safe:hover:rotate-5";
 
   if (!href) {
     return (
-      <motion.span
-        className={`${className} cursor-default`}
+      <span
+        className={`${className} ${tilt} cursor-default`}
         style={style}
         role="img"
         aria-label={`${label} icon; profile URL not provided`}
         title={`${label} profile URL not provided`}
-        whileHover={hover}
-        transition={socialSpring}
       >
         {icon}
-      </motion.span>
+      </span>
     );
   }
 
   return (
-    <motion.a
-      className={className}
+    <a
+      className={`${className} ${tilt} motion-safe:active:scale-[0.94]`}
       style={style}
       href={href}
       target="_blank"
       rel="noreferrer"
       aria-label={`${label} profile (opens in a new tab)`}
       title={label}
-      whileHover={hover}
-      whileTap={tap}
-      transition={socialSpring}
     >
       {icon}
-    </motion.a>
+    </a>
   );
 }
 
@@ -137,7 +129,7 @@ export function SiteFooter() {
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
               <p className="m-0 text-sm font-semibold text-[rgba(241,245,249,0.78)]">Connect with me</p>
               <nav className="flex items-center gap-3" aria-label="Social profiles">
-                {footerSocials.map((social) => <FooterSocialLink {...social} reducedMotion={reducedMotion} key={social.id} />)}
+                {footerSocials.map((social) => <FooterSocialLink {...social} key={social.id} />)}
               </nav>
             </div>
           </div>

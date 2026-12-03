@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { motion } from "motion/react";
 import { Home, Mail, PanelsTopLeft, Route, Sparkles } from "lucide-react";
 import type { LiquidGlass as LiquidGlassSurface, LiquidGlassMaterial } from "apple-liquid-glass-webgl";
 import { navigation } from "@/data/profile";
@@ -21,8 +20,6 @@ const icons = {
 } as const;
 
 const targetId = (id: (typeof navigation)[number]["id"]) => id === "hero" ? "experience-story" : id;
-const dockSpring = { type: "spring" as const, stiffness: 420, damping: 38, mass: 0.9 };
-const dockIconSpring = { type: "spring" as const, stiffness: 320, damping: 24, mass: 0.65 };
 const scrollEase = (time: number) => 1 - Math.pow(1 - time, 4);
 /** Minimum time between active-section / dock-tone checks while scrolling. */
 const SCROLL_CHECK_MS = 100;
@@ -53,6 +50,7 @@ export function SectionDock() {
   const reducedMotion = usePrefersReducedMotion();
   const lenis = useLenis();
   const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
   const glassRef = useRef<LiquidGlassSurface | null>(null);
   const darkBackdropRef = useRef(darkBackdrop);
 
@@ -210,6 +208,36 @@ export function SectionDock() {
     };
   }, [reducedMotion]);
 
+  // Active pill: one element that glides to the active icon (CSS transition on transform/size).
+  // Measured only when the active section changes or the dock resizes, never on scroll.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>(`[data-dock-link="${activeId}"]`);
+      if (!link) return;
+      const inset = 4;
+      pill.style.width = `${link.offsetWidth - inset * 2}px`;
+      pill.style.height = `${link.offsetHeight - inset * 2}px`;
+      pill.style.transform = `translate3d(${link.offsetLeft + inset}px, ${link.offsetTop + inset}px, 0)`;
+    };
+    place();
+    // First placement jumps into position; later moves animate.
+    let frame = 0;
+    if (!pill.hasAttribute("data-ready")) {
+      frame = window.requestAnimationFrame(() => {
+        pill.setAttribute("data-ready", "");
+      });
+    }
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    resizeObserver?.observe(nav);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+    };
+  }, [activeId]);
+
   const handleNavigation = (event: MouseEvent<HTMLAnchorElement>, id: (typeof navigation)[number]["id"]) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = document.getElementById(targetId(id));
@@ -233,55 +261,47 @@ export function SectionDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[150] flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-4">
-      <motion.nav
+      <nav
         ref={navRef}
         aria-label="Explore portfolio sections"
-        className="section-dock pointer-events-auto relative isolate flex max-w-full items-center gap-1 rounded-full p-1.5 sm:gap-1.5 sm:p-2 max-[400px]:gap-0.5 max-[400px]:p-1"
+        className="section-dock pointer-events-auto relative isolate flex max-w-full animate-dock-in items-center gap-1 rounded-full p-1.5 motion-reduce:animate-dock-fade sm:gap-1.5 sm:p-2 max-[400px]:gap-0.5 max-[400px]:p-1"
         data-dock-tone={darkBackdrop ? "dark" : "light"}
-        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
-        animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-        transition={reducedMotion ? { duration: 0.16 } : dockSpring}
       >
         <span
           className={`section-dock__hero-backdrop${heroDockBackdrop ? " section-dock__hero-backdrop--visible" : ""}`}
           aria-hidden="true"
         />
         <span className="section-dock__surface pointer-events-none absolute inset-0 rounded-full [&>canvas]:animate-glass-in motion-reduce:[&>canvas]:animate-none" data-dock-glass aria-hidden="true" />
+        {/* Before the links, so the icons paint above it. Position and size are set by the effect above. */}
+        <span
+          className="section-dock__active pointer-events-none absolute top-0 left-0 rounded-full motion-safe:data-ready:[transition:transform_380ms_var(--ease-out),width_380ms_var(--ease-out),height_380ms_var(--ease-out),background-color_280ms_ease,box-shadow_280ms_ease] motion-reduce:transition-none"
+          ref={pillRef}
+          aria-hidden="true"
+        />
         {navigation.map((item) => {
           const Icon = icons[item.id];
           const active = activeId === item.id;
           return (
-            <motion.a
-              className="section-dock__link group relative grid size-11 shrink-0 place-items-center rounded-full text-[var(--dock-icon-color)] outline-none transition-colors duration-300 hover:text-[var(--dock-icon-hover)] focus-visible:z-10 focus-visible:text-[var(--dock-icon-hover)] focus-visible:ring-2 focus-visible:ring-[var(--dock-icon-hover)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--dock-focus-offset)] active:text-[var(--dock-icon-active)] sm:size-12 max-[400px]:size-10 max-[360px]:size-[38px]"
+            <a
+              className="section-dock__link group relative grid size-11 shrink-0 place-items-center rounded-full text-[var(--dock-icon-color)] outline-none [transition:color_300ms_ease,scale_220ms_var(--ease-spring)] active:scale-[0.93] motion-reduce:transition-none motion-reduce:active:scale-100 hover:text-[var(--dock-icon-hover)] focus-visible:z-10 focus-visible:text-[var(--dock-icon-hover)] focus-visible:ring-2 focus-visible:ring-[var(--dock-icon-hover)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--dock-focus-offset)] active:text-[var(--dock-icon-active)] sm:size-12 max-[400px]:size-10 max-[360px]:size-[38px]"
               href={`#${item.id}`}
               key={item.id}
+              data-dock-link={item.id}
               aria-label={item.label}
               aria-current={active ? "location" : undefined}
               title={item.label}
               onClick={(event) => handleNavigation(event, item.id)}
-              whileTap={reducedMotion ? undefined : { scale: 0.93 }}
-              transition={dockIconSpring}
             >
               <span className="section-dock__hover absolute inset-0 rounded-full" aria-hidden="true" />
-              {active && (reducedMotion ? (
-                <span className="section-dock__active absolute inset-1 rounded-full" aria-hidden="true" />
-              ) : (
-                <motion.span
-                  className="section-dock__active absolute inset-1 rounded-full"
-                  layoutId="section-dock-active"
-                  transition={dockSpring}
-                  aria-hidden="true"
-                />
-              ))}
               <Icon className="relative z-[1]" size={19} strokeWidth={active ? 2.15 : 1.8} aria-hidden="true" />
               <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[var(--midnight-ink)] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-white opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
                 {item.label}
               </span>
               {active && <span className="section-dock__indicator absolute -bottom-0.5 z-[1] size-1 rounded-full" aria-hidden="true" />}
-            </motion.a>
+            </a>
           );
         })}
-      </motion.nav>
+      </nav>
     </div>
   );
 }
