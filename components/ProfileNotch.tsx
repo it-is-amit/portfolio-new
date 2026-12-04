@@ -17,7 +17,12 @@ const socialLinks: Array<{
 
 const profileInitials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
-export function ProfileNotch() {
+type ProfileNotchProps = {
+  /** Where the name links to: the hero on the home page, the home page from a case study. */
+  homeHref?: string;
+};
+
+export function ProfileNotch({ homeHref = "#hero" }: ProfileNotchProps = {}) {
   const notchRef = useRef<HTMLElement>(null);
   const [stuck, setStuck] = useState(false);
   // The photo is only drawn once it has loaded: a failed SVG <image> paints a broken-image icon over the initials.
@@ -107,7 +112,7 @@ export function ProfileNotch() {
       >
         <a
           className="flex min-w-0 items-center gap-2"
-          href="#hero"
+          href={homeHref}
         >
           {/* An SVG <image>, not <img>: glass buttons scrolling under the notch repaint the HTML below them into
               WebGL, and a cross-origin <img> without CORS would taint that canvas. The glass never walks into <svg>. */}

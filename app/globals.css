@@ -21,14 +21,20 @@
 
   /* Case study covers: CSS (not JS) so they play from the first paint, with no flash before hydration. */
   --animate-case-rise: case-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-case-phone: case-phone 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Phones slide up from below the cover card's bottom edge (the card clips them), then float. */
+  --animate-case-phone: case-phone 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-case-float: case-float 6s ease-in-out infinite;
   @keyframes case-rise {
     from { opacity: 0; transform: translateY(32px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes case-phone {
-    from { opacity: 0; transform: translateY(90px) scale(0.94); }
-    to { opacity: 1; transform: none; }
+    from { transform: translateY(125%); }
+    to { transform: none; }
+  }
+  @keyframes case-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
   }
 }
 
