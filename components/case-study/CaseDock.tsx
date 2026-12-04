@@ -7,13 +7,21 @@ import { profile } from "@/data/profile";
 
 type Section = { index: string; label: string };
 
+/** Two digits, like the section numbers. */
+const pad = (value: number) => String(value).padStart(2, "0");
+
 /**
  * The case study dock: home, the section you're reading with a reading-progress bar, and email.
  * Plain CSS glass (no WebGL, unlike the home dock). Sections opt in with `data-dock-label` and `data-dock-index`.
  * The bar is written straight to the DOM on scroll (one transform per frame, no React re-render);
  * React only re-renders when the current section changes.
  */
-export function CaseDock() {
+type CaseDockProps = {
+  /** Number of numbered sections, for the "03/07" counter. */
+  total: number;
+};
+
+export function CaseDock({ total }: CaseDockProps) {
   const barRef = useRef<HTMLSpanElement>(null);
   const [section, setSection] = useState<Section | null>(null);
 
@@ -76,7 +84,7 @@ export function CaseDock() {
         <div className="min-w-0 flex-1 px-2">
           <p className="flex items-baseline gap-2 truncate leading-none" aria-live="polite">
             <span className="font-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--case-primary)]">
-              {section?.index ? `${section.index}/09` : "Chabi"}
+              {section?.index && total ? `${section.index}/${pad(total)}` : "Chabi"}
             </span>
             <span className="truncate text-[13px] font-semibold tracking-[-0.02em] text-[var(--midnight-ink)]">
               {section?.label ?? "Case study"}
