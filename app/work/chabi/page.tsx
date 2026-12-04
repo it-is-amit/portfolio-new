@@ -106,11 +106,12 @@ const challenges: Array<{ title: string; text: string; solution: string; Icon: L
   },
 ];
 
-const personas: Array<{ title: string; Icon: LucideIcon; plan: string; rows: Array<[string, string]> }> = [
+const personas: Array<{ title: string; Icon: LucideIcon; plan: string; rhythm: "daily" | "weekly" | "monthly"; rows: Array<[string, string]> }> = [
   {
     title: "Daily wage worker",
     Icon: HardHat,
     plan: "Daily SIP",
+    rhythm: "daily",
     rows: [
       ["Earns", "Every day"],
       ["Goal", "Put a little aside each day"],
@@ -122,6 +123,7 @@ const personas: Array<{ title: string; Icon: LucideIcon; plan: string; rows: Arr
     title: "Delivery partner",
     Icon: Bike,
     plan: "Weekly SIP",
+    rhythm: "weekly",
     rows: [
       ["Earns", "Per delivery"],
       ["Goal", "Save between shifts"],
@@ -133,6 +135,7 @@ const personas: Array<{ title: string; Icon: LucideIcon; plan: string; rows: Arr
     title: "Lower-middle-class family",
     Icon: House,
     plan: "Monthly SIP",
+    rhythm: "monthly",
     rows: [
       ["Earns", "A monthly salary"],
       ["Goal", "Gold for festivals and weddings"],
@@ -143,12 +146,12 @@ const personas: Array<{ title: string; Icon: LucideIcon; plan: string; rows: Arr
 ];
 
 const palette = [
-  { name: "Navy", hex: "#002B5B", why: "Trust, like a bank" },
-  { name: "Deep navy", hex: "#001F45", why: "Depth for cards" },
-  { name: "Royal blue", hex: "#276CBA", why: "Chips and actions" },
-  { name: "Sky", hex: "#4FBFFB", why: "What’s selected" },
-  { name: "Gold", hex: "#FFC72C", why: "Value and the next step" },
-  { name: "Silver", hex: "#C5CCD0", why: "The second metal" },
+  { name: "Navy", hex: "#002B5B", light: false, why: "Trust, like a bank" },
+  { name: "Deep navy", hex: "#001F45", light: false, why: "Depth for cards" },
+  { name: "Royal blue", hex: "#276CBA", light: false, why: "Chips and actions" },
+  { name: "Sky", hex: "#4FBFFB", light: true, why: "What’s selected" },
+  { name: "Gold", hex: "#FFC72C", light: true, why: "Value and the next step" },
+  { name: "Silver", hex: "#C5CCD0", light: true, why: "The second metal" },
 ] as const;
 
 const typeWeights = [
@@ -202,11 +205,26 @@ const screens: Array<{ title: string; src: StaticImageData; alt: string; callout
 /** Full width with the home hero's inset, so sections line up with the cover card at every screen size. */
 const container = "px-[var(--layout-hero-inset)]";
 const section = "relative py-[clamp(72px,10vw,136px)]";
-const card = "rounded-[28px] border border-white bg-white shadow-[0_22px_50px_-28px_rgba(17,24,39,0.22)]";
 const accentText = "text-[var(--case-primary)]";
 const label = "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase";
 /** Float loops pause while their section is off screen (see CaseMotion's data-float-scope). */
 const floatLoop = "motion-safe:animate-case-float group-data-[offscreen]/float:[animation-play-state:paused]";
+
+/** Soft colour wash behind a section: static radial gradients (no blur filter), so it costs nothing to scroll. */
+function Mist({ className }: { className: string }) {
+  return <span className={`pointer-events-none absolute inset-0 -z-10 ${className}`} aria-hidden="true" />;
+}
+
+/** "Step 1 · Map the app" style label with a hairline, for process sections. */
+function StepLabel({ step, text, className }: { step: string; text: string; className?: string }) {
+  return (
+    <div className={`flex items-center gap-4 ${className ?? ""}`} data-reveal>
+      <span className="rounded-full bg-[var(--case-bg)] px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[var(--case-accent)] uppercase">{step}</span>
+      <span className="text-lg font-semibold tracking-[-0.03em] sm:text-xl">{text}</span>
+      <span className="h-px flex-1 bg-[rgba(17,24,39,0.14)]" aria-hidden="true" />
+    </div>
+  );
+}
 
 export default function ChabiCaseStudy() {
   return (
@@ -283,126 +301,218 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
 
-        {/* 01 Project overview: the basics, short. */}
-        <section className={section} aria-labelledby="overview-title" data-dock-label="Project overview" data-dock-index="01">
-          <div className={container}>
-            <SectionHeading index="01" eyebrow="Project overview" id="overview-title" title={<>Project <span className={accentText}>overview.</span></>} />
-            <dl className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 xl:grid-cols-4">
-              {overview.map(({ term, detail }) => (
-                <div className={`${card} p-6`} key={term} data-reveal>
-                  <dt className={`${label} text-[var(--case-primary)]`}>{term}</dt>
-                  <dd className="mt-3 text-lg leading-snug font-semibold tracking-[-0.025em]">
-                    <WithRupee text={detail} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        {/* 01 Project overview: editorial split. Sticky heading on the left, statement and spec sheet on the right. */}
+        <section className={`${section} isolate overflow-clip`} aria-labelledby="overview-title" data-dock-label="Project overview" data-dock-index="01">
+          <Mist className="bg-[radial-gradient(ellipse_42%_48%_at_96%_8%,color-mix(in_srgb,var(--case-secondary)_20%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_0%_96%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%)]" />
+          <div className={`${container} grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-[clamp(40px,6vw,120px)]`}>
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <SectionHeading index="01" eyebrow="Project overview" id="overview-title" ghost={false} title={<>Project <span className={accentText}>overview.</span></>} />
+              <span
+                className="pointer-events-none mt-6 hidden bg-[linear-gradient(160deg,color-mix(in_srgb,var(--case-primary)_30%,transparent),color-mix(in_srgb,var(--case-secondary)_6%,transparent)_78%)] bg-clip-text text-[clamp(9rem,15vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none lg:block"
+                aria-hidden="true"
+              >
+                01
+              </span>
+            </div>
+            <div>
+              <p className="text-[clamp(1.6rem,3.2vw,3rem)] leading-[1.08] font-semibold tracking-[-0.055em] text-balance" data-reveal>
+                A fintech app that helps{" "}
+                <span className="bg-[linear-gradient(transparent_62%,color-mix(in_srgb,var(--case-accent)_45%,transparent)_62%)]">India’s daily earners</span> buy
+                digital <span className="text-[#9a7400]">gold</span> and <span className="text-[#6b7780]">silver</span> from <WithRupee text="₹10" />, in a few taps.
+              </p>
+              <dl className="mt-12 grid sm:grid-cols-2 sm:gap-x-10">
+                {overview.map(({ term, detail }) => (
+                  <div className="border-t border-[rgba(17,24,39,0.12)] py-6" key={term} data-reveal>
+                    <dt className={`${label} text-[var(--case-primary)]`}>{term}</dt>
+                    <dd className="mt-2.5 text-lg leading-snug font-semibold tracking-[-0.025em]">
+                      <WithRupee text={detail} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+
+          {/* My role: what I did, as a process line that draws itself with the scroll. */}
+          <div className={`${container} mt-[clamp(56px,8vw,104px)]`}>
             <div
-              className="mt-4 flex flex-col gap-5 rounded-[28px] bg-[linear-gradient(150deg,var(--case-surface),var(--case-bg))] p-6 text-white shadow-[0_22px_50px_-28px_rgba(0,31,69,0.6)] sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+              className="relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] bg-[radial-gradient(ellipse_50%_80%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_20%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_55%,var(--case-deep))] p-[clamp(24px,4vw,56px)] text-white shadow-[0_40px_80px_-40px_rgba(0,31,69,0.7)]"
               data-reveal
             >
-              <div>
-                <p className={`${label} text-[var(--case-accent)]`}>My role</p>
-                <p className="mt-2 text-[clamp(1.35rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.045em]">I designed Chabi end to end in Figma.</p>
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <p className={`${label} text-[var(--case-accent)]`}>My role</p>
+                  <p className="mt-3 text-[clamp(1.75rem,3.4vw,3.25rem)] leading-[0.98] font-semibold tracking-[-0.06em]">
+                    I designed Chabi <span className="text-[var(--case-accent)]">end to end</span> in Figma.
+                  </p>
+                </div>
+                <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white/55 uppercase">UI/UX Designer · Android + iOS</p>
               </div>
-              <ul className="flex flex-wrap gap-2 lg:max-w-[55%] lg:justify-end">
-                {myWork.map((item) => (
-                  <li className="rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-semibold" key={item} data-pop>
-                    {item}
+              <ol className="relative mt-10 grid gap-5 lg:mt-14 lg:grid-cols-7 lg:gap-3">
+                <span className="absolute bg-white/12 max-lg:top-2 max-lg:bottom-2 max-lg:left-[15px] max-lg:w-px lg:inset-x-[7%] lg:top-[15px] lg:h-px" aria-hidden="true" />
+                <span
+                  className="absolute origin-top bg-[var(--case-accent)] max-lg:top-2 max-lg:bottom-2 max-lg:left-[15px] max-lg:w-px lg:inset-x-[7%] lg:top-[15px] lg:h-px lg:origin-left"
+                  data-progress
+                  aria-hidden="true"
+                />
+                {myWork.map((item, index) => (
+                  <li className="relative flex items-center gap-4 lg:flex-col lg:items-center lg:gap-3 lg:text-center" key={item}>
+                    <span
+                      className="grid size-[31px] shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--case-accent)_55%,transparent)] bg-[var(--case-deep)] font-mono text-[10px] font-bold text-[var(--case-accent)]"
+                      data-pop
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-[15px] leading-tight font-semibold">{item}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* 02 The challenge: the biggest section, on Chabi navy, so it reads as the heart of the story. */}
-        <section className={container} aria-labelledby="challenge-title" data-dock-label="The challenge" data-dock-index="02">
-          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_50%_45%_at_92%_0%,color-mix(in_srgb,var(--case-accent)_24%,transparent),transparent_70%),radial-gradient(ellipse_45%_50%_at_0%_100%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-bg)_45%,var(--case-deep))] px-[clamp(22px,5vw,72px)] py-[clamp(56px,8vw,112px)] text-white">
-            <span
-              className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--case-line)_1px,transparent_1px),linear-gradient(90deg,var(--case-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]"
-              aria-hidden="true"
-            />
-            <div data-reveal>
-              <p className={`${label} text-[var(--case-accent)] sm:text-[11px]`}>02 · The challenge</p>
-              <h2 className="mt-3 text-[clamp(3.5rem,11vw,10rem)] leading-[0.82] font-semibold tracking-[-0.085em]" id="challenge-title">
-                The <span className="text-[var(--case-accent)]">challenge.</span>
-              </h2>
-              <p className="mt-6 max-w-[780px] text-[clamp(1.15rem,2vw,1.6rem)] leading-snug font-medium text-white/80">
-                Design an investing app for people who are not very educated and rarely use a smartphone, and make it work on any phone.
+        {/* 02 The challenge: full-bleed night band (like the home page's Tools & Tech), with a stacking deck of challenges. */}
+        <section
+          className="relative isolate overflow-clip bg-[linear-gradient(170deg,#001a3a_0%,var(--case-deep)_40%,#00152f_100%)] py-[clamp(88px,12vw,168px)] text-white"
+          aria-labelledby="challenge-title"
+          data-dock-label="The challenge"
+          data-dock-index="02"
+        >
+          <Mist className="bg-[radial-gradient(ellipse_48%_36%_at_88%_4%,color-mix(in_srgb,var(--case-accent)_22%,transparent),transparent_70%),radial-gradient(ellipse_42%_40%_at_4%_42%,color-mix(in_srgb,var(--case-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_50%_30%_at_70%_100%,color-mix(in_srgb,var(--case-primary)_26%,transparent),transparent_70%)]" />
+          <span
+            className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--case-line)_1px,transparent_1px),linear-gradient(90deg,var(--case-line)_1px,transparent_1px)] bg-[size:64px_64px] opacity-30 [mask-image:radial-gradient(ellipse_80%_45%_at_50%_10%,black,transparent)]"
+            aria-hidden="true"
+          />
+          <div className={container}>
+            <p className={`${label} text-[var(--case-accent)] sm:text-[11px]`} data-reveal>
+              02 / The challenge
+            </p>
+            <h2 className="mt-4 text-[clamp(4rem,14vw,14rem)] leading-[0.8] font-semibold tracking-[-0.09em]" id="challenge-title" data-split>
+              <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                <span className="inline-block" data-word>
+                  The
+                </span>
+              </span>{" "}
+              <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                <span className="inline-block text-[var(--case-accent)]" data-word>
+                  challenge.
+                </span>
+              </span>
+            </h2>
+            <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+              <p className="max-w-[760px] text-[clamp(1.25rem,2.2vw,2rem)] leading-[1.18] font-medium tracking-[-0.03em] text-white/85" data-reveal>
+                Design an investing app for people who are <span className="text-[var(--case-accent)]">not very educated</span> and{" "}
+                <span className="text-[var(--case-accent)]">rarely use a smartphone</span>, and make it work on any phone.
               </p>
+              <div data-reveal>
+                <p className={`${label} text-white/50`}>Designing for</p>
+                <ul className="mt-4 flex flex-wrap gap-2.5">
+                  {audience.map(({ label: name, Icon }) => (
+                    <li
+                      className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] py-1.5 pr-4 pl-1.5 text-sm font-semibold"
+                      key={name}
+                      data-pop
+                    >
+                      <span className="grid size-8 place-items-center rounded-full bg-[var(--case-accent)] text-[var(--case-deep)]">
+                        <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                      </span>
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-2.5" aria-label="Designing for">
-              {audience.map(({ label: name, Icon }) => (
-                <li
-                  className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.08] py-1.5 pr-4 pl-1.5 text-sm font-semibold backdrop-blur-sm"
-                  key={name}
-                  data-pop
-                >
-                  <span className="grid size-8 place-items-center rounded-full bg-[var(--case-accent)] text-[var(--case-deep)]">
-                    <Icon size={16} strokeWidth={2} aria-hidden="true" />
-                  </span>
-                  {name}
-                </li>
-              ))}
-            </ul>
-            <ol className="mt-12 grid gap-4 sm:mt-16 md:grid-cols-2 2xl:grid-cols-4">
+
+            {/* Deck: from md up each card sticks a little lower than the last, so they stack as you read. */}
+            <ol className="mt-[clamp(56px,8vw,112px)] grid gap-5 md:gap-8">
               {challenges.map(({ title, text, solution, Icon }, index) => (
                 <li
-                  className="group relative flex flex-col overflow-hidden rounded-[28px] border border-white/12 bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.03))] p-6 transition-[border-color,translate] duration-300 hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--case-accent)_45%,transparent)] motion-reduce:transition-none sm:p-8"
+                  className="md:sticky"
                   key={title}
-                  data-reveal
+                  style={{ top: `calc(clamp(72px, 10vh, 108px) + ${index * 22}px)` }}
                 >
-                  <span className="pointer-events-none absolute -top-6 -right-2 text-[8rem] leading-none font-semibold tracking-[-0.08em] text-white/[0.05]" aria-hidden="true">
-                    0{index + 1}
-                  </span>
-                  <span className="relative grid size-14 place-items-center rounded-2xl bg-[var(--case-accent)] text-[var(--case-deep)] shadow-[0_14px_34px_color-mix(in_srgb,var(--case-accent)_35%,transparent)]">
-                    <Icon size={26} strokeWidth={1.9} aria-hidden="true" />
-                  </span>
-                  <p className={`${label} relative mt-7 text-white/55`}>Challenge 0{index + 1}</p>
-                  <h3 className="relative mt-2 text-[clamp(1.5rem,2.4vw,2.1rem)] leading-[1.02] font-semibold tracking-[-0.05em]">{title}</h3>
-                  <p className="relative mt-3 text-base leading-relaxed font-medium text-white/70">{text}</p>
-                  <div className="relative mt-auto pt-7">
-                    <div className="rounded-2xl border border-[color-mix(in_srgb,var(--case-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--case-accent)_10%,transparent)] p-4">
-                      <p className={`${label} text-[var(--case-accent)]`}>How I solved it</p>
-                      <p className="mt-1.5 text-[15px] leading-relaxed font-semibold">{solution}</p>
+                  <article
+                    className="relative isolate grid gap-6 overflow-hidden rounded-[clamp(24px,3vw,40px)] border border-white/12 bg-[radial-gradient(ellipse_60%_90%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%),linear-gradient(155deg,#0d3a6c,#06264d_55%,#041d3d)] p-[clamp(22px,3.4vw,48px)] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.55)] md:min-h-[300px] lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12"
+                    data-reveal
+                  >
+                    <span
+                      className="bg-[linear-gradient(170deg,var(--case-accent),color-mix(in_srgb,var(--case-accent)_18%,transparent)_92%)] bg-clip-text text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.8] font-semibold tracking-[-0.09em] text-transparent"
+                      aria-hidden="true"
+                    >
+                      0{index + 1}
+                    </span>
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <span className="grid size-11 place-items-center rounded-xl bg-[var(--case-accent)] text-[var(--case-deep)] shadow-[0_12px_30px_color-mix(in_srgb,var(--case-accent)_30%,transparent)]">
+                          <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
+                        </span>
+                        <p className={`${label} text-white/55`}>Challenge 0{index + 1}</p>
+                      </div>
+                      <h3 className="mt-5 text-[clamp(1.7rem,3vw,2.75rem)] leading-[0.98] font-semibold tracking-[-0.06em]">{title}</h3>
+                      <p className="mt-3 max-w-[460px] text-base leading-relaxed font-medium text-white/70 sm:text-[17px]">{text}</p>
                     </div>
-                  </div>
+                    <div className="rounded-[22px] border border-[color-mix(in_srgb,var(--case-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--case-accent)_9%,transparent)] p-5 sm:p-6">
+                      <p className={`${label} text-[var(--case-accent)]`}>How I solved it</p>
+                      <p className="mt-2.5 text-[17px] leading-relaxed font-semibold sm:text-lg">{solution}</p>
+                    </div>
+                  </article>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* 03 Understanding the users */}
-        <section className={section} aria-labelledby="users-title" data-dock-label="Understanding the users" data-dock-index="03">
+        {/* 03 Understanding the users: split heading, then rich persona cards with their saving rhythm. */}
+        <section className={`${section} isolate overflow-clip`} aria-labelledby="users-title" data-dock-label="Understanding the users" data-dock-index="03">
+          <Mist className="bg-[radial-gradient(ellipse_40%_42%_at_0%_10%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_100%_90%,color-mix(in_srgb,var(--case-accent)_14%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="03"
               eyebrow="Understanding the users"
               id="users-title"
-              title={<>Three people, <span className={accentText}>one goal: save a little, often.</span></>}
-              intro="Each one earns on a different rhythm, so Chabi lets them save daily, weekly or monthly."
+              layout="split"
+              ghost={false}
+              title={<>Three people, <span className={accentText}>one goal.</span></>}
+              intro="Save a little, often. Each one earns on a different rhythm, so Chabi lets them save daily, weekly or monthly."
             />
-            <ul className="mt-10 grid gap-5 sm:mt-14 md:grid-cols-3">
-              {personas.map(({ title, Icon, plan, rows }) => (
-                <li className={`${card} overflow-hidden`} key={title} data-reveal>
-                  <div className="relative flex items-center gap-3 bg-[linear-gradient(150deg,var(--case-surface),var(--case-bg))] p-5 text-white">
-                    <span className="grid size-12 place-items-center rounded-2xl bg-white/10 text-[var(--case-accent)]">
-                      <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-lg font-semibold tracking-[-0.035em]">{title}</p>
-                      <p className="mt-1 inline-flex rounded-full bg-[var(--case-accent)] px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em] text-[var(--case-deep)] uppercase">
-                        Fits: {plan}
-                      </p>
+            <ul className="mt-12 grid gap-5 sm:mt-16 md:grid-cols-3 lg:gap-6">
+              {personas.map(({ title, Icon, plan, rhythm, rows }) => (
+                <li
+                  className="group flex flex-col overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-34px_rgba(0,43,91,0.38)] motion-reduce:transition-none"
+                  key={title}
+                  data-reveal
+                >
+                  <div className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_70%_80%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_22%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_60%,var(--case-deep))] p-6 text-white">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="grid size-14 place-items-center rounded-2xl border border-white/15 bg-white/10 text-[var(--case-accent)]">
+                        <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                      <span className="rounded-full bg-[var(--case-accent)] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--case-deep)] uppercase">
+                        Fits {plan}
+                      </span>
+                    </div>
+                    <h3 className="mt-8 text-[clamp(1.5rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.055em]">{title}</h3>
+                    {/* One month of saving: a dot per day, filled on the days this person would save. */}
+                    <div className="mt-6">
+                      <p className="font-mono text-[9px] font-semibold tracking-[0.14em] text-white/55 uppercase">A month of saving</p>
+                      <span className="mt-2.5 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5" aria-hidden="true">
+                        {Array.from({ length: 30 }, (_, day) => {
+                          const saves = rhythm === "daily" || (rhythm === "weekly" && (day + 1) % 7 === 0) || (rhythm === "monthly" && day === 29);
+                          return (
+                            <i
+                              className={saves ? "aspect-square rounded-full bg-[var(--case-accent)] shadow-[0_0_10px_color-mix(in_srgb,var(--case-accent)_60%,transparent)]" : "aspect-square rounded-full bg-white/14"}
+                              key={day}
+                            />
+                          );
+                        })}
+                      </span>
                     </div>
                   </div>
-                  <dl className="grid gap-4 p-5 sm:p-6 xl:grid-cols-2">
+                  <dl className="grid flex-1 gap-5 p-6">
                     {rows.map(([term, detail]) => (
                       <div key={term}>
                         <dt className={`${label} text-[var(--graphite)]`}>{term}</dt>
-                        <dd className="mt-1 text-[15px] leading-snug font-semibold">{detail}</dd>
+                        <dd className="mt-1.5 text-[15px] leading-snug font-semibold">{detail}</dd>
                       </div>
                     ))}
                   </dl>
@@ -412,24 +522,32 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
 
-        {/* 04 Wireframing */}
-        <section className={`${section} pt-0`} aria-labelledby="wireframes-title" data-dock-label="Wireframing" data-dock-index="04">
+        {/* 04 Wireframing: a Figma-style dotted canvas with the two steps labelled. */}
+        <section className={`${section} isolate overflow-clip`} aria-labelledby="wireframes-title" data-dock-label="Wireframing" data-dock-index="04">
+          <span
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.16)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
+            aria-hidden="true"
+          />
+          <Mist className="bg-[radial-gradient(ellipse_40%_36%_at_100%_0%,color-mix(in_srgb,var(--case-primary)_14%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="04"
               eyebrow="Wireframing"
               id="wireframes-title"
+              layout="split"
               title={<>Mapping every <span className={accentText}>screen and flow.</span></>}
               intro="Before any colour, I mapped the whole app, then wireframed the key flows with notes on what each block does."
             />
+            <StepLabel step="Step 1" text="Map the app" className="mt-14 sm:mt-20" />
             <CanvasFrame
-              className="mt-10 sm:mt-14"
+              className="mt-5"
               src={appMap}
               alt="Map of the Chabi app: top bar with menu, live gold price, help desk and notifications; bottom tabs for Home, Portfolio and Learn, each with its page sections"
               label="App map"
-              caption="The app map: three tabs (Home, Portfolio, Learn), with the live gold price, help desk and notifications always one tap away."
+              caption="Three tabs (Home, Portfolio, Learn), with the live gold price, help desk and notifications always one tap away."
             />
-            <div className="mt-5 grid gap-5 md:grid-cols-3">
+            <StepLabel step="Step 2" text="Wireframe the key flows" className="mt-14 sm:mt-20" />
+            <div className="mt-5 grid gap-5 md:grid-cols-3 md:items-start lg:gap-7">
               <CanvasFrame
                 src={buyGoldFlow}
                 alt="Wireframes: a one-time gold purchase, with quick amounts, a price breakdown and slide to buy"
@@ -437,6 +555,7 @@ export default function ChabiCaseStudy() {
                 caption="One-time buy, with a price breakdown before paying."
               />
               <CanvasFrame
+                className="md:translate-y-14"
                 src={dailyFlow}
                 alt="Wireframes: a daily savings plan, from choosing the amount to setting up UPI AutoPay or bank e-NACH"
                 label="Daily savings"
@@ -452,102 +571,141 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
 
-        {/* 05 Design system: compact. Palette with the reason for each colour, Inter, and live components. */}
-        <section className={`${section} pt-0 ${inter.variable}`} aria-labelledby="system-title" data-dock-label="Design system" data-dock-index="05">
+        {/* 05 Design system: a bento of palette, type and live components. */}
+        <section className={`${section} isolate overflow-clip md:pt-[clamp(120px,14vw,190px)] ${inter.variable}`} aria-labelledby="system-title" data-dock-label="Design system" data-dock-index="05">
+          <Mist className="bg-[radial-gradient(ellipse_40%_40%_at_100%_20%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%),radial-gradient(ellipse_40%_40%_at_0%_80%,color-mix(in_srgb,var(--case-secondary)_14%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="05"
               eyebrow="Design system"
               id="system-title"
+              layout="split"
+              ghost={false}
               title={<>Navy for trust. <span className="text-[#9a7400]">Gold for value.</span></>}
               intro="A small set of colours, one typeface and reusable components keep every screen consistent."
             />
-            <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:grid-cols-3 xl:grid-cols-6" aria-label="Colour palette">
-              {palette.map((swatch) => (
-                <li className={`${card} overflow-hidden`} key={swatch.hex} data-pop>
-                  <span className="block h-20 sm:h-24" style={{ background: swatch.hex }} aria-hidden="true" />
-                  <span className="block px-4 py-3">
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <span className="text-sm font-semibold">{swatch.name}</span>
-                      <span className="font-mono text-[10px] text-[var(--graphite)]">{swatch.hex}</span>
-                    </span>
-                    <span className="mt-1 block text-[13px] leading-snug font-medium text-[var(--graphite)]">{swatch.why}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              <div className={`${card} flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:gap-10 sm:p-8`} data-reveal>
-                <div className="shrink-0">
-                  <p className={`${label} text-[var(--graphite)]`}>Typeface</p>
-                  <p className="mt-2 font-[family-name:var(--font-inter)] text-[clamp(5rem,9vw,7.5rem)] leading-[0.85] font-semibold tracking-[-0.04em] text-[var(--case-bg)]">
-                    Aa
-                  </p>
-                  <p className="mt-3 font-[family-name:var(--font-inter)] text-2xl font-semibold tracking-[-0.02em]">Inter</p>
-                  <p className="mt-1 max-w-[240px] text-sm leading-snug font-medium text-[var(--graphite)]">Made for screens: clear numbers, easy to read at small sizes.</p>
+            <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-12 lg:gap-5">
+              {/* Palette: paint chips; the hovered one widens. */}
+              <div className="rounded-[30px] border border-white bg-white p-3 shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] lg:col-span-7" data-reveal>
+                <p className={`${label} px-3 pt-3 pb-4 text-[var(--graphite)]`}>Colour · and why</p>
+                <ul className="grid grid-cols-2 gap-2 sm:flex sm:h-[340px] sm:flex-row" aria-label="Colour palette">
+                  {palette.map((swatch) => (
+                    <li
+                      className="group/chip flex min-h-[84px] flex-col justify-end rounded-[20px] p-4 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:min-w-0 sm:flex-1 sm:hover:flex-[2.2] sm:focus-within:flex-[2.2]"
+                      key={swatch.hex}
+                      style={{ background: swatch.hex, color: swatch.light ? "var(--midnight-ink)" : "#fff" }}
+                    >
+                      <span className="text-[15px] leading-tight font-semibold">{swatch.name}</span>
+                      <span className="mt-1 font-mono text-[10px] opacity-70">{swatch.hex}</span>
+                      <span className="mt-2 text-[13px] leading-snug font-medium opacity-85 sm:line-clamp-2 sm:min-h-[2.5em]">{swatch.why}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Type: Inter specimen. */}
+              <div className="relative isolate overflow-hidden rounded-[30px] border border-white bg-white p-6 shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] sm:p-8 lg:col-span-5" data-reveal>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className={`${label} text-[var(--graphite)]`}>Typeface</p>
+                    <p className="mt-2 font-[family-name:var(--font-inter)] text-2xl font-semibold tracking-[-0.02em]">Inter</p>
+                  </div>
+                  <p className="max-w-[200px] text-right text-sm leading-snug font-medium text-[var(--graphite)]">Made for screens: clear numbers, easy to read at small sizes.</p>
                 </div>
-                <ul className="grid flex-1 gap-3">
+                <p
+                  className="mt-4 bg-[linear-gradient(160deg,var(--case-bg),var(--case-primary))] bg-clip-text font-[family-name:var(--font-inter)] text-[clamp(6rem,11vw,9rem)] leading-[0.85] font-semibold tracking-[-0.05em] text-transparent"
+                  aria-hidden="true"
+                >
+                  Aa
+                </p>
+                <p className="mt-3 font-[family-name:var(--font-inter)] text-2xl font-medium tracking-[0.02em] text-[var(--graphite)]" aria-hidden="true">
+                  0123456789
+                </p>
+                <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[rgba(17,24,39,0.08)] pt-5">
                   {typeWeights.map(({ weight, name, use }) => (
-                    <li className="flex items-baseline justify-between gap-4 border-b border-[rgba(17,24,39,0.08)] pb-3 last:border-0 last:pb-0" key={name}>
-                      <span className="font-[family-name:var(--font-inter)] text-xl tracking-[-0.01em]" style={{ fontWeight: weight }}>
-                        {name}
+                    <li key={name}>
+                      <span className="block font-[family-name:var(--font-inter)] text-lg tracking-[-0.01em]" style={{ fontWeight: weight }}>
+                        {name} <span className="font-mono text-[10px] font-normal text-[var(--graphite)]">{weight}</span>
                       </span>
                       <span className="text-[13px] font-medium text-[var(--graphite)]">{use}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-[28px] bg-[linear-gradient(160deg,var(--case-surface),var(--case-deep))] p-5 text-white shadow-[0_30px_60px_-30px_rgba(0,31,69,0.6)] sm:p-7" data-reveal>
-                <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-white/60 uppercase">Components · try them</p>
-                <div className="mt-6">
-                  <ChabiPlayground />
+
+              {/* Components: the real controls, to try. */}
+              <div
+                className="relative isolate grid gap-8 overflow-hidden rounded-[30px] bg-[radial-gradient(ellipse_50%_90%_at_0%_100%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-deep))] p-6 text-white shadow-[0_40px_80px_-40px_rgba(0,31,69,0.7)] sm:p-8 lg:col-span-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-14 lg:p-12"
+                data-reveal
+              >
+                <div>
+                  <p className={`${label} text-[var(--case-accent)]`}>Components · try them</p>
+                  <p className="mt-3 text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.98] font-semibold tracking-[-0.06em]">
+                    Pick a plan. Tap an amount. <span className="text-[var(--case-accent)]">Pay.</span>
+                  </p>
                 </div>
+                <ChabiPlayground />
               </div>
             </div>
           </div>
         </section>
 
-        {/* 06 Figma designs: the whole app on one board. */}
-        <section className={`${section} pt-0`} aria-labelledby="figma-title" data-dock-label="Figma designs" data-dock-index="06">
+        {/* 06 Figma designs: centred showcase, the board swings up flat, then a module strip like the home page's Tools band. */}
+        <section className={`${section} group/float isolate overflow-clip pb-0`} aria-labelledby="figma-title" data-float-scope data-dock-label="Figma designs" data-dock-index="06">
+          <Mist className="bg-[radial-gradient(ellipse_50%_40%_at_50%_45%,color-mix(in_srgb,var(--case-primary)_16%,transparent),transparent_70%),radial-gradient(ellipse_30%_30%_at_10%_10%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="06"
               eyebrow="Figma designs"
               id="figma-title"
+              layout="center"
               title={<>Every screen, <span className={accentText}>designed end to end.</span></>}
               intro="The complete Chabi app in Figma: 16 modules, from the splash screen to the help center and ticketing."
             />
-            <CanvasFrame
-              className="mt-10 sm:mt-14"
-              src={figmaBoard}
-              alt="The full Chabi Figma file: every screen of the app, grouped into modules such as onboarding, homepage, portfolio, SIP, purchase flow and help center"
-              label="Chabi app · all screens"
-            />
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Modules designed">
-              {modules.map((item) => (
-                <li
-                  className="rounded-full border border-[color-mix(in_srgb,var(--case-primary)_22%,transparent)] bg-[color-mix(in_srgb,var(--case-primary)_7%,white)] px-3.5 py-2 text-sm font-semibold text-[var(--case-bg)]"
-                  key={item}
-                  data-pop
+            <div className="relative mt-12 sm:mt-16">
+              <span
+                className="pointer-events-none absolute inset-x-[8%] top-[20%] bottom-0 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--case-primary)_40%,transparent),transparent_70%)]"
+                aria-hidden="true"
+              />
+              <div data-tilt>
+                <CanvasFrame src={figmaBoard} alt="The full Chabi Figma file: every screen of the app, grouped into modules such as onboarding, homepage, portfolio, SIP, purchase flow and help center" label="Chabi app · all screens" />
+              </div>
+            </div>
+          </div>
+          <div className="relative mt-[clamp(56px,8vw,104px)] overflow-hidden border-y border-white/10 bg-[linear-gradient(138deg,var(--case-deep),#00152f)] py-[clamp(18px,2.4vw,30px)] text-white">
+            <p className="sr-only">Modules designed:</p>
+            <div className="flex w-max motion-safe:animate-case-marquee group-data-[offscreen]/float:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:w-auto motion-reduce:flex-wrap">
+              {[0, 1].map((copyIndex) => (
+                <ul
+                  className="flex shrink-0 items-center gap-[clamp(20px,3vw,40px)] px-[clamp(10px,1.5vw,20px)] motion-reduce:flex-wrap motion-reduce:gap-y-3 motion-reduce:px-[var(--layout-hero-inset)] motion-reduce:[&:nth-child(2)]:hidden"
+                  key={copyIndex}
+                  aria-hidden={copyIndex === 1 ? true : undefined}
                 >
-                  {item}
-                </li>
+                  {modules.map((item) => (
+                    <li
+                      className="inline-flex items-center gap-[clamp(20px,3vw,40px)] text-[clamp(1.4rem,3.4vw,3.25rem)] leading-none font-semibold tracking-[-0.06em] whitespace-nowrap motion-reduce:text-xl"
+                      key={item}
+                    >
+                      {item}
+                      <i className="size-2 shrink-0 rotate-45 rounded-[2px] bg-[var(--case-accent)]" aria-hidden="true" />
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
 
         {/* 07 Final product: a Chabi-coloured stage, echoing the cover. */}
-        <section className="group/float px-[clamp(8px,1.6vw,24px)]" aria-labelledby="ui-title" data-float-scope data-dock-label="Final product" data-dock-index="07">
-          <div className="relative overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),linear-gradient(180deg,var(--case-bg),var(--case-deep))] py-[clamp(72px,10vw,136px)] text-white">
+        <section className="group/float px-[clamp(8px,1.6vw,24px)] pt-[clamp(72px,10vw,136px)]" aria-labelledby="ui-title" data-float-scope data-dock-label="Final product" data-dock-index="07">
+          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,color-mix(in_srgb,var(--case-secondary)_20%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_10%_90%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_95%_75%,color-mix(in_srgb,var(--case-primary)_30%,transparent),transparent_70%),linear-gradient(180deg,var(--case-bg),var(--case-deep))] py-[clamp(72px,10vw,136px)] text-white">
             <div className={container}>
               <SectionHeading
                 index="07"
                 eyebrow="Final product"
                 id="ui-title"
-                align="center"
+                layout="center"
                 onDark
-                ghost={false}
                 title={<>The final <span className="text-[var(--case-accent)]">product.</span></>}
                 intro="Simple, visual and built for first-time users."
               />
@@ -557,7 +715,7 @@ export default function ChabiCaseStudy() {
                     <div className={`relative mx-auto max-w-[290px] ${floatLoop}`} style={{ animationDelay: `${index * -2}s` }}>
                       <PhoneFrame src={screen.src} alt={screen.alt} sizes="(min-width: 768px) 290px, 68vw" />
                       <span
-                        className="absolute top-[18%] -left-3 max-w-[78%] rounded-full border border-[color-mix(in_srgb,var(--case-accent)_40%,transparent)] bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-left-12"
+                        className="absolute top-[6%] -left-3 max-w-[78%] rounded-full border border-[color-mix(in_srgb,var(--case-accent)_40%,transparent)] bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-left-12"
                         data-pop
                       >
                         <span className="mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-[var(--case-accent)]" aria-hidden="true" />
@@ -580,12 +738,13 @@ export default function ChabiCaseStudy() {
         </section>
 
         {/* Close */}
-        <section className="pt-[clamp(72px,10vw,136px)] pb-10" aria-labelledby="close-title" data-dock-label="Thanks for reading">
-          <div className={`${container} text-center`} data-reveal>
-            <h2 className="mx-auto max-w-[900px] text-[clamp(2.5rem,6vw,5.5rem)] font-semibold leading-[0.92] tracking-[-0.075em]" id="close-title">
+        <section className="relative isolate overflow-clip pt-[clamp(88px,12vw,160px)] pb-10" aria-labelledby="close-title" data-dock-label="Thanks for reading">
+          <Mist className="bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,color-mix(in_srgb,var(--case-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_30%_40%_at_80%_70%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%)]" />
+          <div className={`${container} text-center`}>
+            <h2 className="mx-auto max-w-[14ch] text-[clamp(2.75rem,7vw,6.5rem)] font-semibold leading-[0.9] tracking-[-0.085em]" id="close-title" data-heading>
               Thanks for reading. <span className={accentText}>Let’s build yours.</span>
             </h2>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
               <a
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--case-bg)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow] duration-200 hover:-translate-y-px hover:shadow-[0_14px_30px_rgba(0,43,91,0.3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--case-primary)] motion-reduce:transition-none"
                 href={`mailto:${profile.email}`}

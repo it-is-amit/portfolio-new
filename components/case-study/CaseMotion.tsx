@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
-import { gsap, registerGsapPlugins, ScrollTrigger } from "@/lib/gsap-client";
+import { gsap, registerGsapPlugins, revealSectionHeading, ScrollTrigger } from "@/lib/gsap-client";
 
 type CaseMotionProps = {
   children: ReactNode;
@@ -15,6 +15,9 @@ type CaseMotionProps = {
  * - `data-reveal`: rises and fades in as it enters (batched, staggered).
  * - `data-pop`: small items (chips, dots, swatches) pop in with a soft overshoot.
  * - `data-progress`: a timeline line that draws itself with the scroll (scaleX from lg up, scaleY below).
+ * - `data-heading`: the home page's section-heading entrance (rise out of a soft blur).
+ * - `data-split`: a display heading whose `[data-word]` spans rise out of their line, one after another.
+ * - `data-tilt`: a large figure that swings up flat from a 3D tilt as it arrives.
  * - `data-float-scope`: a section with CSS float loops; `data-offscreen` is set on it while it is out of
  *   view, so its loops pause instead of running unseen.
  * Transforms and opacity only; reveals run once. The cover's entrance is CSS (no flash before hydration).
@@ -47,6 +50,34 @@ export function CaseMotion({ children, className }: CaseMotionProps) {
         start: "top 88%",
         once: true,
         onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out", stagger: 0.09, overwrite: true }),
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-heading]").forEach((heading) => revealSectionHeading(heading));
+
+      gsap.utils.toArray<HTMLElement>("[data-split]").forEach((heading) => {
+        const words = heading.querySelectorAll<HTMLElement>("[data-word]");
+        gsap.set(words, { yPercent: 112 });
+        gsap.to(words, {
+          yPercent: 0,
+          duration: 1.1,
+          ease: "power4.out",
+          stagger: 0.09,
+          scrollTrigger: { trigger: heading, start: "top 86%", once: true },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-tilt]").forEach((figure) => {
+        gsap.set(figure, { rotateX: 22, y: 70, scale: 0.94, opacity: 0.35, transformPerspective: 1600, transformOrigin: "50% 0%" });
+        gsap.to(figure, {
+          rotateX: 0,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 1.4,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: figure, start: "top 86%", once: true },
+        });
       });
 
       const pop = gsap.utils.toArray<HTMLElement>("[data-pop]");

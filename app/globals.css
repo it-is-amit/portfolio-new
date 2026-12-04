@@ -36,6 +36,11 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-14px); }
   }
+  /* Case study module strip: two copies side by side, so moving by half loops seamlessly. */
+  --animate-case-marquee: case-marquee 60s linear infinite;
+  @keyframes case-marquee {
+    to { transform: translateX(-50%); }
+  }
 }
 
 @theme inline {
