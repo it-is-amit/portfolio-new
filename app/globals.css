@@ -2936,11 +2936,7 @@
     pointer-events: none;
   }
 
-  .journey-education-card__topline,
-  .journey-education-card__degree-label,
-  .journey-education-card h3,
-  .journey-education-card__institution,
-  .journey-education-card__dates {
+  .journey-education-card__topline {
     position: relative;
     z-index: 1;
   }
@@ -2968,28 +2964,9 @@
     color: var(--lavender-field);
   }
 
-  .journey-education-card__degree-label {
-    margin: 17px 0 5px;
-    color: var(--lavender-field);
-    font-size: clamp(42px, 4vw, 58px);
-    font-weight: 750;
-    line-height: 0.9;
-    letter-spacing: -0.08em;
-  }
-
-  .journey-education-card h3 {
-    max-width: 440px;
-    margin: 0;
-    color: var(--pure-white);
-    font-size: clamp(15px, 1.45vw, 19px);
-    font-weight: 650;
-    line-height: 1.24;
-    letter-spacing: -0.04em;
-  }
-
   .journey-education-card__institution {
     display: inline-flex;
-    margin: 13px 0 0;
+    margin: 0;
     padding: 6px 10px;
     border: 1px solid color-mix(in srgb, var(--pure-white) 16%, transparent);
     border-radius: var(--shape-radius-pill);
@@ -3001,7 +2978,6 @@
 
   .journey-education-card__dates {
     display: block;
-    margin-top: 9px;
     color: color-mix(in srgb, var(--pure-white) 62%, transparent);
     font-size: 11px;
     font-weight: 600;

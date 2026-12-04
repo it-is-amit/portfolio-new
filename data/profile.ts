@@ -132,6 +132,8 @@ export const journey = [
 export const education = {
   qualification: "B.Tech in Computer Science and Engineering",
   institution: "IIIT Surat",
+  institutionName: "Indian Institute of Information Technology",
+  campus: "Surat",
   dates: "2017 - 2021",
 } as const;
 

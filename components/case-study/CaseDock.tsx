@@ -23,16 +23,25 @@ type CaseDockProps = {
 
 export function CaseDock({ total }: CaseDockProps) {
   const barRef = useRef<HTMLSpanElement>(null);
+  const percentRef = useRef<HTMLSpanElement>(null);
   const [section, setSection] = useState<Section | null>(null);
 
   useEffect(() => {
     const bar = barRef.current;
+    const percent = percentRef.current;
     let frame = 0;
+    let shown = -1;
     const paint = () => {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (bar) bar.style.transform = `scaleX(${progress})`;
+      // The individual `scale` property (not `transform`): it is what Tailwind's scale-x-0 sets, so the two can't cancel out.
+      if (bar) bar.style.scale = `${progress} 1`;
+      const rounded = Math.round(progress * 100);
+      if (percent && rounded !== shown) {
+        shown = rounded;
+        percent.textContent = `${rounded}%`;
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -64,14 +73,15 @@ export function CaseDock({ total }: CaseDockProps) {
   }, []);
 
   const button =
-    "group relative grid size-11 shrink-0 place-items-center rounded-full text-[var(--midnight-ink)] transition-[background-color,color,scale] duration-200 hover:bg-white hover:text-[var(--case-primary)] active:scale-[0.93] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--case-primary)] motion-reduce:transition-none motion-reduce:active:scale-100";
+    "group relative grid size-11 shrink-0 place-items-center rounded-full text-white/85 transition-[background-color,color,scale] duration-200 hover:bg-white/12 hover:text-[var(--case-accent)] active:scale-[0.93] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--case-accent)] motion-reduce:transition-none motion-reduce:active:scale-100";
   const tooltip =
-    "pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[var(--midnight-ink)] px-2 py-1 font-mono text-[8px] tracking-[0.08em] text-white uppercase opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none";
+    "pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-white px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.08em] text-[var(--case-deep)] uppercase opacity-0 shadow-md transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none";
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[150] flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+      {/* Navy glass: stands out on the ivory sections; the light rim and outer ring keep it clear on the navy ones. */}
       <nav
-        className="pointer-events-auto flex w-[min(360px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/90 bg-[linear-gradient(132deg,rgba(255,255,255,0.82),rgba(241,245,249,0.66))] p-1.5 shadow-[0_18px_42px_rgba(17,24,39,0.2),inset_0_1px_0_rgba(255,255,255,0.98)] backdrop-blur-xl motion-reduce:animate-dock-fade"
+        className="pointer-events-auto flex w-[min(420px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/20 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--case-surface)_92%,transparent),color-mix(in_srgb,var(--case-deep)_94%,transparent))] p-1.5 text-white shadow-[0_20px_44px_-8px_rgba(0,21,47,0.55),0_0_0_1px_rgba(0,31,69,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl motion-reduce:animate-dock-fade"
         aria-label="Case study"
       >
         <Link className={button} href="/" aria-label="Back to the portfolio home">
@@ -79,26 +89,27 @@ export function CaseDock({ total }: CaseDockProps) {
           <span className={tooltip}>Home</span>
         </Link>
 
-        <span className="h-6 w-px shrink-0 bg-[rgba(17,24,39,0.1)]" aria-hidden="true" />
+        <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
 
-        <div className="min-w-0 flex-1 px-2">
-          <p className="flex items-baseline gap-2 truncate leading-none" aria-live="polite">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.1em] text-[var(--case-primary)]">
+        <div className="min-w-0 flex-1 px-2.5">
+          <p className="flex items-baseline gap-2 leading-none" aria-live="polite">
+            <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--case-accent)]">
               {section?.index && total ? `${section.index}/${pad(total)}` : "Chabi"}
             </span>
-            <span className="truncate text-[13px] font-semibold tracking-[-0.02em] text-[var(--midnight-ink)]">
-              {section?.label ?? "Case study"}
+            <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{section?.label ?? "Case study"}</span>
+            <span className="shrink-0 font-mono text-[10px] font-semibold text-white/60 tabular-nums" ref={percentRef} aria-hidden="true">
+              0%
             </span>
           </p>
-          <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[rgba(17,24,39,0.08)]" role="presentation">
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/14" role="presentation">
             <span
-              className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--case-primary),var(--case-accent))]"
+              className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--case-secondary),var(--case-accent))] shadow-[0_0_10px_color-mix(in_srgb,var(--case-accent)_55%,transparent)]"
               ref={barRef}
             />
           </span>
         </div>
 
-        <span className="h-6 w-px shrink-0 bg-[rgba(17,24,39,0.1)]" aria-hidden="true" />
+        <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
 
         <a className={button} href={`mailto:${profile.email}`} aria-label={`Email ${profile.name}`}>
           <Mail size={19} strokeWidth={1.9} aria-hidden="true" />
