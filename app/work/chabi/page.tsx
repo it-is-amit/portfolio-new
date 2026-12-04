@@ -537,18 +537,18 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
 
-        {/* 07 Final UI design: a Chabi-coloured stage, echoing the cover. */}
-        <section className="group/float px-[clamp(8px,1.6vw,24px)]" aria-labelledby="ui-title" data-float-scope data-dock-label="Final UI design" data-dock-index="07">
+        {/* 07 Final product: a Chabi-coloured stage, echoing the cover. */}
+        <section className="group/float px-[clamp(8px,1.6vw,24px)]" aria-labelledby="ui-title" data-float-scope data-dock-label="Final product" data-dock-index="07">
           <div className="relative overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),linear-gradient(180deg,var(--case-bg),var(--case-deep))] py-[clamp(72px,10vw,136px)] text-white">
             <div className={container}>
               <SectionHeading
                 index="07"
-                eyebrow="Final UI design"
+                eyebrow="Final product"
                 id="ui-title"
                 align="center"
                 onDark
                 ghost={false}
-                title={<>The final <span className="text-[var(--case-accent)]">screens.</span></>}
+                title={<>The final <span className="text-[var(--case-accent)]">product.</span></>}
                 intro="Simple, visual and built for first-time users."
               />
               <ul className="mt-14 flex snap-x snap-mandatory gap-6 overflow-x-auto pt-4 pb-6 [scrollbar-width:none] max-md:-mx-5 max-md:px-5 sm:mt-16 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-0 lg:gap-14 [&::-webkit-scrollbar]:hidden">
