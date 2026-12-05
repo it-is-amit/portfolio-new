@@ -16,7 +16,9 @@ type CaseMotionProps = {
  * - `data-pop`: small items (chips, dots, swatches) pop in with a soft overshoot.
  * - `data-progress`: a timeline line that draws itself with the scroll (scaleX from lg up, scaleY below).
  * - `data-heading`: the home page's section-heading entrance (rise out of a soft blur).
- * - `data-split`: a display heading whose `[data-word]` spans rise out of their line, one after another.
+ * - `data-split`: a display heading whose `[data-word]` spans rise out of their line (and a soft blur), one after another.
+ * - `data-mark`: a highlighter stroke (see Mark) that sweeps across its words once the text has arrived;
+ *   marks in the same block run one after another.
  * - `data-tilt`: a large figure that swings up flat from a 3D tilt as it arrives.
  * - `data-float-scope`: a section with CSS float loops; `data-offscreen` is set on it while it is out of
  *   view, so its loops pause instead of running unseen.
@@ -56,9 +58,11 @@ export function CaseMotion({ children, className }: CaseMotionProps) {
 
       gsap.utils.toArray<HTMLElement>("[data-split]").forEach((heading) => {
         const words = heading.querySelectorAll<HTMLElement>("[data-word]");
-        gsap.set(words, { yPercent: 112 });
+        gsap.set(words, { yPercent: 112, filter: "blur(8px)" });
         gsap.to(words, {
           yPercent: 0,
+          filter: "blur(0px)",
+          clearProps: "filter",
           duration: 1.1,
           ease: "power4.out",
           stagger: 0.09,
@@ -78,6 +82,23 @@ export function CaseMotion({ children, className }: CaseMotionProps) {
           clearProps: "transform,opacity",
           scrollTrigger: { trigger: figure, start: "top 86%", once: true },
         });
+      });
+
+      // Highlighter: background-size only (paints the marked words once; no layout).
+      gsap.utils.toArray<HTMLElement>("[data-mark]").forEach((mark) => {
+        const block = mark.parentElement?.closest("p, h2, h3") ?? mark.parentElement;
+        const order = block ? Array.from(block.querySelectorAll("[data-mark]")).indexOf(mark) : 0;
+        gsap.fromTo(
+          mark,
+          { backgroundSize: "0% 0.78em" },
+          {
+            backgroundSize: "100% 0.78em",
+            duration: 0.85,
+            ease: "power2.inOut",
+            delay: 0.55 + order * 0.5,
+            scrollTrigger: { trigger: mark, start: "top 84%", once: true },
+          },
+        );
       });
 
       const pop = gsap.utils.toArray<HTMLElement>("[data-pop]");

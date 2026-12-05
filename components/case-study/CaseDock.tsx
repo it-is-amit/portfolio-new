@@ -73,15 +73,15 @@ export function CaseDock({ total }: CaseDockProps) {
   }, []);
 
   const button =
-    "group relative grid size-11 shrink-0 place-items-center rounded-full text-white/85 transition-[background-color,color,scale] duration-200 hover:bg-white/12 hover:text-[var(--case-accent)] active:scale-[0.93] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--case-accent)] motion-reduce:transition-none motion-reduce:active:scale-100";
+    "group relative grid size-11 shrink-0 place-items-center rounded-full text-white/85 transition-[background-color,color,scale] duration-200 hover:bg-white/12 hover:text-[var(--lavender-mist)] active:scale-[0.93] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lavender-mist)] motion-reduce:transition-none motion-reduce:active:scale-100";
   const tooltip =
-    "pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-white px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.08em] text-[var(--case-deep)] uppercase opacity-0 shadow-md transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none";
+    "pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-white px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.08em] text-[var(--midnight-ink)] uppercase opacity-0 shadow-md transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none";
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[150] flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]">
-      {/* Navy glass: stands out on the ivory sections; the light rim and outer ring keep it clear on the navy ones. */}
+      {/* The site's ink-and-violet glass (as the home dock on dark sections), so the case study feels part of the portfolio. */}
       <nav
-        className="pointer-events-auto flex w-[min(420px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/20 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--case-surface)_92%,transparent),color-mix(in_srgb,var(--case-deep)_94%,transparent))] p-1.5 text-white shadow-[0_20px_44px_-8px_rgba(0,21,47,0.55),0_0_0_1px_rgba(0,31,69,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl motion-reduce:animate-dock-fade"
+        className="pointer-events-auto flex w-[min(420px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/18 bg-[radial-gradient(ellipse_60%_120%_at_50%_120%,color-mix(in_srgb,var(--voltage-violet)_38%,transparent),transparent_70%),linear-gradient(135deg,color-mix(in_srgb,#1c1530_92%,transparent),color-mix(in_srgb,var(--midnight-ink)_94%,transparent))] p-1.5 text-white shadow-[0_20px_44px_-8px_rgba(17,24,39,0.5),0_0_0_1px_rgba(95,37,158,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl motion-reduce:animate-dock-fade"
         aria-label="Case study"
       >
         <Link className={button} href="/" aria-label="Back to the portfolio home">
@@ -93,7 +93,7 @@ export function CaseDock({ total }: CaseDockProps) {
 
         <div className="min-w-0 flex-1 px-2.5">
           <p className="flex items-baseline gap-2 leading-none" aria-live="polite">
-            <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--case-accent)]">
+            <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--lavender-mist)]">
               {section?.index && total ? `${section.index}/${pad(total)}` : "Chabi"}
             </span>
             <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{section?.label ?? "Case study"}</span>
@@ -103,7 +103,7 @@ export function CaseDock({ total }: CaseDockProps) {
           </p>
           <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/14" role="presentation">
             <span
-              className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--case-secondary),var(--case-accent))] shadow-[0_0_10px_color-mix(in_srgb,var(--case-accent)_55%,transparent)]"
+              className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--voltage-violet),var(--lavender-mist))] shadow-[0_0_10px_color-mix(in_srgb,var(--lavender-mist)_60%,transparent)]"
               ref={barRef}
             />
           </span>

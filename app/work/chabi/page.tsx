@@ -17,6 +17,7 @@ import {
 import { CanvasFrame } from "@/components/case-study/CanvasFrame";
 import { CaseDock } from "@/components/case-study/CaseDock";
 import { CaseMotion } from "@/components/case-study/CaseMotion";
+import { Mark } from "@/components/case-study/Mark";
 import { PhoneFrame } from "@/components/case-study/PhoneFrame";
 import { WithRupee } from "@/components/case-study/Rupee";
 import { SectionHeading } from "@/components/case-study/SectionHeading";
@@ -205,7 +206,8 @@ const screens: Array<{ title: string; src: StaticImageData; alt: string; callout
 /** Full width with the home hero's inset, so sections line up with the cover card at every screen size. */
 const container = "px-[var(--layout-hero-inset)]";
 const section = "relative py-[clamp(72px,10vw,136px)]";
-const accentText = "text-[var(--case-primary)]";
+/** Heading accents on the light sections use the site's violet; Chabi's navy and gold stay on the Chabi-coloured blocks. */
+const accentText = "text-[var(--voltage-violet)]";
 const label = "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase";
 /** Float loops pause while their section is off screen (see CaseMotion's data-float-scope). */
 const floatLoop = "motion-safe:animate-case-float group-data-[offscreen]/float:[animation-play-state:paused]";
@@ -215,21 +217,10 @@ function Mist({ className }: { className: string }) {
   return <span className={`pointer-events-none absolute inset-0 -z-10 ${className}`} aria-hidden="true" />;
 }
 
-/** "Step 1 · Map the app" style label with a hairline, for process sections. */
-function StepLabel({ step, text, className }: { step: string; text: string; className?: string }) {
-  return (
-    <div className={`flex items-center gap-4 ${className ?? ""}`} data-reveal>
-      <span className="rounded-full bg-[var(--case-bg)] px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[var(--case-accent)] uppercase">{step}</span>
-      <span className="text-lg font-semibold tracking-[-0.03em] sm:text-xl">{text}</span>
-      <span className="h-px flex-1 bg-[rgba(17,24,39,0.14)]" aria-hidden="true" />
-    </div>
-  );
-}
-
 export default function ChabiCaseStudy() {
   return (
     <main
-      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--case-accent)] selection:text-[var(--case-deep)]"
+      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
       style={caseThemeStyle(chabiTheme)}
     >
       <CaseMotion>
@@ -240,7 +231,7 @@ export default function ChabiCaseStudy() {
           data-float-scope
           data-dock-label="Case study"
         >
-          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[radial-gradient(ellipse_55%_70%_at_78%_72%,color-mix(in_srgb,var(--case-accent)_30%,transparent),transparent_70%),radial-gradient(ellipse_50%_60%_at_6%_0%,color-mix(in_srgb,var(--case-secondary)_24%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-bg)_45%,var(--case-deep))] text-white lg:h-[clamp(600px,calc(88svh-var(--layout-hero-inset)),880px)]">
+          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[radial-gradient(ellipse_55%_70%_at_78%_72%,color-mix(in_srgb,var(--voltage-violet)_34%,transparent),transparent_70%),radial-gradient(ellipse_50%_60%_at_6%_0%,color-mix(in_srgb,var(--case-secondary)_24%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-bg)_45%,var(--case-deep))] text-white lg:h-[clamp(600px,calc(88svh-var(--layout-hero-inset)),880px)]">
             <span
               className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--case-line)_1px,transparent_1px),linear-gradient(90deg,var(--case-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-50 [mask-image:radial-gradient(ellipse_75%_70%_at_60%_50%,black,transparent)]"
               aria-hidden="true"
@@ -272,7 +263,7 @@ export default function ChabiCaseStudy() {
               {/* Three screens rise from below the card's edge, then hover in place. */}
               <div className="relative h-[clamp(380px,112vw,520px)] lg:h-full" role="group" aria-label="Chabi app screens">
                 <span
-                  className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--case-accent)_30%,transparent),transparent_66%)]"
+                  className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--lavender-mist)_30%,transparent),transparent_66%)]"
                   aria-hidden="true"
                 />
                 <div className="absolute top-[56%] left-1/2 w-[clamp(124px,32vw,214px)] -translate-x-[118%] -translate-y-1/2 -rotate-[7deg] lg:w-[clamp(160px,13.5vw,224px)]">
@@ -303,27 +294,26 @@ export default function ChabiCaseStudy() {
 
         {/* 01 Project overview: editorial split. Sticky heading on the left, statement and spec sheet on the right. */}
         <section className={`${section} isolate overflow-clip`} aria-labelledby="overview-title" data-dock-label="Project overview" data-dock-index="01">
-          <Mist className="bg-[radial-gradient(ellipse_42%_48%_at_96%_8%,color-mix(in_srgb,var(--case-secondary)_20%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_0%_96%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_42%_48%_at_96%_8%,color-mix(in_srgb,var(--lavender-mist)_20%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_0%_96%,color-mix(in_srgb,#FFC72C_14%,transparent),transparent_70%)]" />
           <div className={`${container} grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-[clamp(40px,6vw,120px)]`}>
             <div className="lg:sticky lg:top-24 lg:self-start">
               <SectionHeading index="01" eyebrow="Project overview" id="overview-title" ghost={false} title={<>Project <span className={accentText}>overview.</span></>} />
               <span
-                className="pointer-events-none mt-6 hidden bg-[linear-gradient(160deg,color-mix(in_srgb,var(--case-primary)_30%,transparent),color-mix(in_srgb,var(--case-secondary)_6%,transparent)_78%)] bg-clip-text text-[clamp(9rem,15vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none lg:block"
+                className="pointer-events-none mt-6 hidden w-fit bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_26%,transparent),color-mix(in_srgb,var(--lavender-mist)_6%,transparent)_80%)] bg-clip-text pr-[0.14em] text-[clamp(9rem,15vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none lg:block"
                 aria-hidden="true"
               >
                 01
               </span>
             </div>
             <div>
-              <p className="text-[clamp(1.6rem,3.2vw,3rem)] leading-[1.08] font-semibold tracking-[-0.055em] text-balance" data-reveal>
-                A fintech app that helps{" "}
-                <span className="bg-[linear-gradient(transparent_62%,color-mix(in_srgb,var(--case-accent)_45%,transparent)_62%)]">India’s daily earners</span> buy
-                digital <span className="text-[#9a7400]">gold</span> and <span className="text-[#6b7780]">silver</span> from <WithRupee text="₹10" />, in a few taps.
+              <p className="text-[clamp(1.6rem,3.2vw,3rem)] leading-[1.08] font-semibold tracking-[-0.055em] text-balance" data-heading>
+                A <Mark tone="violet">fintech app</Mark> that helps India’s daily earners buy <Mark>digital gold and silver</Mark> from{" "}
+                <WithRupee text="₹10" />, in a few taps.
               </p>
               <dl className="mt-12 grid sm:grid-cols-2 sm:gap-x-10">
                 {overview.map(({ term, detail }) => (
                   <div className="border-t border-[rgba(17,24,39,0.12)] py-6" key={term} data-reveal>
-                    <dt className={`${label} text-[var(--case-primary)]`}>{term}</dt>
+                    <dt className={`${label} text-[var(--voltage-violet)]`}>{term}</dt>
                     <dd className="mt-2.5 text-lg leading-snug font-semibold tracking-[-0.025em]">
                       <WithRupee text={detail} />
                     </dd>
@@ -336,7 +326,7 @@ export default function ChabiCaseStudy() {
           {/* My role: what I did, as a process line that draws itself with the scroll. */}
           <div className={`${container} mt-[clamp(56px,8vw,104px)]`}>
             <div
-              className="relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] bg-[radial-gradient(ellipse_50%_80%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_20%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_55%,var(--case-deep))] p-[clamp(24px,4vw,56px)] text-white shadow-[0_40px_80px_-40px_rgba(0,31,69,0.7)]"
+              className="relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] bg-[radial-gradient(ellipse_50%_80%_at_100%_0%,color-mix(in_srgb,var(--voltage-violet)_40%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_55%,var(--case-deep))] p-[clamp(24px,4vw,56px)] text-white shadow-[0_40px_80px_-40px_rgba(0,31,69,0.7)]"
               data-reveal
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -358,7 +348,7 @@ export default function ChabiCaseStudy() {
                 {myWork.map((item, index) => (
                   <li className="relative flex items-center gap-4 lg:flex-col lg:items-center lg:gap-3 lg:text-center" key={item}>
                     <span
-                      className="grid size-[31px] shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--case-accent)_55%,transparent)] bg-[var(--case-deep)] font-mono text-[10px] font-bold text-[var(--case-accent)]"
+                      className="grid size-[31px] shrink-0 place-items-center rounded-full border border-[var(--case-accent)] bg-[var(--case-deep)] font-mono text-[10px] font-bold text-[var(--case-accent)]"
                       data-pop
                     >
                       {String(index + 1).padStart(2, "0")}
@@ -378,7 +368,7 @@ export default function ChabiCaseStudy() {
           data-dock-label="The challenge"
           data-dock-index="02"
         >
-          <Mist className="bg-[radial-gradient(ellipse_48%_36%_at_88%_4%,color-mix(in_srgb,var(--case-accent)_22%,transparent),transparent_70%),radial-gradient(ellipse_42%_40%_at_4%_42%,color-mix(in_srgb,var(--case-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_50%_30%_at_70%_100%,color-mix(in_srgb,var(--case-primary)_26%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_48%_36%_at_88%_4%,color-mix(in_srgb,var(--voltage-violet)_34%,transparent),transparent_70%),radial-gradient(ellipse_42%_40%_at_4%_42%,color-mix(in_srgb,var(--case-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_50%_30%_at_70%_100%,color-mix(in_srgb,var(--case-primary)_26%,transparent),transparent_70%)]" />
           <span
             className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--case-line)_1px,transparent_1px),linear-gradient(90deg,var(--case-line)_1px,transparent_1px)] bg-[size:64px_64px] opacity-30 [mask-image:radial-gradient(ellipse_80%_45%_at_50%_10%,black,transparent)]"
             aria-hidden="true"
@@ -400,9 +390,9 @@ export default function ChabiCaseStudy() {
               </span>
             </h2>
             <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
-              <p className="max-w-[760px] text-[clamp(1.25rem,2.2vw,2rem)] leading-[1.18] font-medium tracking-[-0.03em] text-white/85" data-reveal>
-                Design an investing app for people who are <span className="text-[var(--case-accent)]">not very educated</span> and{" "}
-                <span className="text-[var(--case-accent)]">rarely use a smartphone</span>, and make it work on any phone.
+              <p className="max-w-[760px] text-[clamp(1.25rem,2.2vw,2rem)] leading-[1.25] font-medium tracking-[-0.03em] text-white/85" data-heading>
+                Design an investing app for people who are <Mark tone="violetSolid" className="text-white">not very educated</Mark> and{" "}
+                <Mark tone="violetSolid" className="text-white">rarely use a smartphone</Mark>, and make it work on any phone.
               </p>
               <div data-reveal>
                 <p className={`${label} text-white/50`}>Designing for</p>
@@ -432,13 +422,11 @@ export default function ChabiCaseStudy() {
                   style={{ top: `calc(clamp(72px, 10vh, 108px) + ${index * 22}px)` }}
                 >
                   <article
-                    className="relative isolate grid gap-6 overflow-hidden rounded-[clamp(24px,3vw,40px)] border border-white/12 bg-[radial-gradient(ellipse_60%_90%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%),linear-gradient(155deg,#0d3a6c,#06264d_55%,#041d3d)] p-[clamp(22px,3.4vw,48px)] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.55)] md:min-h-[300px] lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12"
+                    className="relative isolate grid gap-6 overflow-hidden rounded-[clamp(24px,3vw,40px)] border border-white/12 bg-[radial-gradient(ellipse_60%_90%_at_100%_0%,color-mix(in_srgb,var(--voltage-violet)_24%,transparent),transparent_70%),linear-gradient(155deg,#0d3a6c,#06264d_55%,#041d3d)] p-[clamp(22px,3.4vw,48px)] shadow-[0_-24px_60px_-20px_rgba(0,0,0,0.55)] md:min-h-[300px] lg:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12"
                     data-reveal
                   >
-                    <span
-                      className="bg-[linear-gradient(170deg,var(--case-accent),color-mix(in_srgb,var(--case-accent)_18%,transparent)_92%)] bg-clip-text text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.8] font-semibold tracking-[-0.09em] text-transparent"
-                      aria-hidden="true"
-                    >
+                    {/* Solid Chabi gold: a fade to transparent over navy reads olive. */}
+                    <span className="pr-[0.08em] text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.8] font-semibold tracking-[-0.09em] text-[var(--case-accent)]" aria-hidden="true">
                       0{index + 1}
                     </span>
                     <div>
@@ -451,7 +439,7 @@ export default function ChabiCaseStudy() {
                       <h3 className="mt-5 text-[clamp(1.7rem,3vw,2.75rem)] leading-[0.98] font-semibold tracking-[-0.06em]">{title}</h3>
                       <p className="mt-3 max-w-[460px] text-base leading-relaxed font-medium text-white/70 sm:text-[17px]">{text}</p>
                     </div>
-                    <div className="rounded-[22px] border border-[color-mix(in_srgb,var(--case-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--case-accent)_9%,transparent)] p-5 sm:p-6">
+                    <div className="rounded-[22px] border border-white/14 border-l-[3px] border-l-[var(--case-accent)] bg-white/[0.06] p-5 sm:p-6">
                       <p className={`${label} text-[var(--case-accent)]`}>How I solved it</p>
                       <p className="mt-2.5 text-[17px] leading-relaxed font-semibold sm:text-lg">{solution}</p>
                     </div>
@@ -464,7 +452,7 @@ export default function ChabiCaseStudy() {
 
         {/* 03 Understanding the users: split heading, then rich persona cards with their saving rhythm. */}
         <section className={`${section} isolate overflow-clip`} aria-labelledby="users-title" data-dock-label="Understanding the users" data-dock-index="03">
-          <Mist className="bg-[radial-gradient(ellipse_40%_42%_at_0%_10%,color-mix(in_srgb,var(--case-secondary)_18%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_100%_90%,color-mix(in_srgb,var(--case-accent)_14%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_40%_42%_at_0%_10%,color-mix(in_srgb,var(--lavender-mist)_20%,transparent),transparent_70%),radial-gradient(ellipse_36%_40%_at_100%_90%,color-mix(in_srgb,#FFC72C_12%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="03"
@@ -473,16 +461,20 @@ export default function ChabiCaseStudy() {
               layout="split"
               ghost={false}
               title={<>Three people, <span className={accentText}>one goal.</span></>}
-              intro="Save a little, often. Each one earns on a different rhythm, so Chabi lets them save daily, weekly or monthly."
+              intro={
+                <>
+                  Save a little, often. Each one earns on a different rhythm, so Chabi lets them save <Mark>daily, weekly or monthly</Mark>.
+                </>
+              }
             />
             <ul className="mt-12 grid gap-5 sm:mt-16 md:grid-cols-3 lg:gap-6">
               {personas.map(({ title, Icon, plan, rhythm, rows }) => (
                 <li
-                  className="group flex flex-col overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-34px_rgba(0,43,91,0.38)] motion-reduce:transition-none"
+                  className="group flex flex-col overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-34px_rgba(95,37,158,0.35)] motion-reduce:transition-none"
                   key={title}
                   data-reveal
                 >
-                  <div className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_70%_80%_at_100%_0%,color-mix(in_srgb,var(--case-accent)_22%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_60%,var(--case-deep))] p-6 text-white">
+                  <div className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_70%_80%_at_100%_0%,color-mix(in_srgb,var(--voltage-violet)_36%,transparent),transparent_70%),linear-gradient(150deg,var(--case-surface),var(--case-bg)_60%,var(--case-deep))] p-6 text-white">
                     <div className="flex items-start justify-between gap-3">
                       <span className="grid size-14 place-items-center rounded-2xl border border-white/15 bg-white/10 text-[var(--case-accent)]">
                         <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
@@ -522,13 +514,19 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
 
-        {/* 04 Wireframing: a Figma-style dotted canvas with the two steps labelled. */}
-        <section className={`${section} isolate overflow-clip`} aria-labelledby="wireframes-title" data-dock-label="Wireframing" data-dock-index="04">
+        {/* 04 Wireframing: a Figma-style dotted canvas; the frames are small previews, not specs. */}
+        <section
+          className={`${section} group/float isolate overflow-clip`}
+          aria-labelledby="wireframes-title"
+          data-float-scope
+          data-dock-label="Wireframing"
+          data-dock-index="04"
+        >
           <span
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.16)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.16)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_55%,black,transparent)]"
             aria-hidden="true"
           />
-          <Mist className="bg-[radial-gradient(ellipse_40%_36%_at_100%_0%,color-mix(in_srgb,var(--case-primary)_14%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_40%_36%_at_100%_0%,color-mix(in_srgb,var(--lavender-mist)_18%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="04"
@@ -536,44 +534,67 @@ export default function ChabiCaseStudy() {
               id="wireframes-title"
               layout="split"
               title={<>Mapping every <span className={accentText}>screen and flow.</span></>}
-              intro="Before any colour, I mapped the whole app, then wireframed the key flows with notes on what each block does."
+              intro={
+                <>
+                  Before any colour, I <Mark tone="violet">mapped the whole app</Mark>, then wireframed the key flows: buying gold, and daily and monthly savings.
+                </>
+              }
             />
-            <StepLabel step="Step 1" text="Map the app" className="mt-14 sm:mt-20" />
-            <CanvasFrame
-              className="mt-5"
-              src={appMap}
-              alt="Map of the Chabi app: top bar with menu, live gold price, help desk and notifications; bottom tabs for Home, Portfolio and Learn, each with its page sections"
-              label="App map"
-              caption="Three tabs (Home, Portfolio, Learn), with the live gold price, help desk and notifications always one tap away."
-            />
-            <StepLabel step="Step 2" text="Wireframe the key flows" className="mt-14 sm:mt-20" />
-            <div className="mt-5 grid gap-5 md:grid-cols-3 md:items-start lg:gap-7">
-              <CanvasFrame
-                src={buyGoldFlow}
-                alt="Wireframes: a one-time gold purchase, with quick amounts, a price breakdown and slide to buy"
-                label="Buy gold"
-                caption="One-time buy, with a price breakdown before paying."
-              />
-              <CanvasFrame
-                className="md:translate-y-14"
-                src={dailyFlow}
-                alt="Wireframes: a daily savings plan, from choosing the amount to setting up UPI AutoPay or bank e-NACH"
-                label="Daily savings"
-                caption="Daily plan: amount, payment method, slide."
-              />
-              <CanvasFrame
-                src={monthlyFlow}
-                alt="Wireframes: a monthly savings plan, from choosing the amount to setting up the payment"
-                label="Monthly savings"
-                caption="The same pattern for monthly plans."
-              />
+            <div className="relative mt-14 sm:mt-20">
+              <div className="grid grid-cols-2 items-start justify-items-center gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))] lg:items-center lg:gap-x-[clamp(24px,3vw,48px)]">
+                <CanvasFrame
+                  className="col-span-2 lg:col-span-1 lg:-rotate-2"
+                  src={appMap}
+                  alt="Map of the Chabi app: top bar with menu, live gold price, help desk and notifications; bottom tabs for Home, Portfolio and Learn"
+                  label="App map"
+                  step="Step 1"
+                  sizes="(min-width: 1024px) 30vw, 92vw"
+                />
+                <CanvasFrame
+                  className="lg:translate-y-12 lg:rotate-2"
+                  src={buyGoldFlow}
+                  alt="Wireframes: a one-time gold purchase, with quick amounts, a price breakdown and slide to buy"
+                  label="Buy gold"
+                  step="Step 2"
+                  sizes="(min-width: 1024px) 20vw, 45vw"
+                />
+                <CanvasFrame
+                  className="lg:-translate-y-8 lg:-rotate-1"
+                  src={dailyFlow}
+                  alt="Wireframes: a daily savings plan, from choosing the amount to setting up UPI AutoPay or bank e-NACH"
+                  label="Daily savings"
+                  step="Step 2"
+                  sizes="(min-width: 1024px) 20vw, 45vw"
+                />
+                <CanvasFrame
+                  className="max-lg:col-span-2 max-lg:w-[min(100%,340px)] lg:translate-y-6 lg:rotate-1"
+                  src={monthlyFlow}
+                  alt="Wireframes: a monthly savings plan, from choosing the amount to setting up the payment"
+                  label="Monthly savings"
+                  step="Step 2"
+                  sizes="(min-width: 1024px) 20vw, 340px"
+                />
+              </div>
+              {/* A collaborator cursor drifting across the canvas (decorative). */}
+              <span className="pointer-events-none absolute inset-0 z-10 max-md:hidden" aria-hidden="true">
+                <span className="absolute inset-0 motion-safe:animate-case-cursor motion-reduce:translate-x-[60%] motion-reduce:translate-y-[22%] group-data-[offscreen]/float:[animation-play-state:paused]">
+                  <span className="absolute top-0 left-0 flex items-start">
+                    <svg className="size-5 drop-shadow-[0_4px_8px_rgba(95,37,158,0.35)]" viewBox="0 0 20 20" fill="none">
+                      <path d="M3 2l13 6.2-5.6 1.7L8 15.6 3 2z" fill="var(--voltage-violet)" stroke="white" strokeWidth="1.4" strokeLinejoin="round" />
+                    </svg>
+                    <span className="mt-4 -ml-1 rounded-full rounded-tl-[4px] bg-[var(--voltage-violet)] px-2.5 py-1 text-[11px] leading-none font-semibold text-white shadow-[0_8px_18px_-6px_rgba(95,37,158,0.6)]">
+                      Amit
+                    </span>
+                  </span>
+                </span>
+              </span>
             </div>
           </div>
         </section>
 
         {/* 05 Design system: a bento of palette, type and live components. */}
         <section className={`${section} isolate overflow-clip md:pt-[clamp(120px,14vw,190px)] ${inter.variable}`} aria-labelledby="system-title" data-dock-label="Design system" data-dock-index="05">
-          <Mist className="bg-[radial-gradient(ellipse_40%_40%_at_100%_20%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%),radial-gradient(ellipse_40%_40%_at_0%_80%,color-mix(in_srgb,var(--case-secondary)_14%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_40%_40%_at_100%_20%,color-mix(in_srgb,#FFC72C_14%,transparent),transparent_70%),radial-gradient(ellipse_40%_40%_at_0%_80%,color-mix(in_srgb,var(--lavender-mist)_16%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="05"
@@ -581,7 +602,7 @@ export default function ChabiCaseStudy() {
               id="system-title"
               layout="split"
               ghost={false}
-              title={<>Navy for trust. <span className="text-[#9a7400]">Gold for value.</span></>}
+              title={<>Navy for trust. <Mark>Gold for value.</Mark></>}
               intro="A small set of colours, one typeface and reusable components keep every screen consistent."
             />
             <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-12 lg:gap-5">
@@ -613,7 +634,7 @@ export default function ChabiCaseStudy() {
                   <p className="max-w-[200px] text-right text-sm leading-snug font-medium text-[var(--graphite)]">Made for screens: clear numbers, easy to read at small sizes.</p>
                 </div>
                 <p
-                  className="mt-4 bg-[linear-gradient(160deg,var(--case-bg),var(--case-primary))] bg-clip-text font-[family-name:var(--font-inter)] text-[clamp(6rem,11vw,9rem)] leading-[0.85] font-semibold tracking-[-0.05em] text-transparent"
+                  className="mt-4 w-fit bg-[linear-gradient(160deg,var(--case-bg),var(--case-primary))] bg-clip-text pr-[0.08em] font-[family-name:var(--font-inter)] text-[clamp(6rem,11vw,9rem)] leading-[0.85] font-semibold tracking-[-0.05em] text-transparent"
                   aria-hidden="true"
                 >
                   Aa
@@ -652,7 +673,7 @@ export default function ChabiCaseStudy() {
 
         {/* 06 Figma designs: centred showcase, the board swings up flat, then a module strip like the home page's Tools band. */}
         <section className={`${section} group/float isolate overflow-clip pb-0`} aria-labelledby="figma-title" data-float-scope data-dock-label="Figma designs" data-dock-index="06">
-          <Mist className="bg-[radial-gradient(ellipse_50%_40%_at_50%_45%,color-mix(in_srgb,var(--case-primary)_16%,transparent),transparent_70%),radial-gradient(ellipse_30%_30%_at_10%_10%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_50%_40%_at_50%_55%,color-mix(in_srgb,var(--lavender-mist)_18%,transparent),transparent_70%),radial-gradient(ellipse_30%_30%_at_10%_10%,color-mix(in_srgb,var(--case-primary)_12%,transparent),transparent_70%)]" />
           <div className={container}>
             <SectionHeading
               index="06"
@@ -660,16 +681,39 @@ export default function ChabiCaseStudy() {
               id="figma-title"
               layout="center"
               title={<>Every screen, <span className={accentText}>designed end to end.</span></>}
-              intro="The complete Chabi app in Figma: 16 modules, from the splash screen to the help center and ticketing."
+              intro={
+                <>
+                  The complete Chabi app in Figma: <Mark>16 modules</Mark>, from the splash screen to the help center and ticketing.
+                </>
+              }
             />
-            <div className="relative mt-12 sm:mt-16">
+            <div className="relative mx-auto mt-12 w-full max-w-[720px] sm:mt-16">
               <span
-                className="pointer-events-none absolute inset-x-[8%] top-[20%] bottom-0 -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--case-primary)_40%,transparent),transparent_70%)]"
+                className="pointer-events-none absolute inset-x-[4%] top-[18%] -bottom-[8%] -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--voltage-violet)_30%,transparent),transparent_70%)]"
                 aria-hidden="true"
               />
               <div data-tilt>
-                <CanvasFrame src={figmaBoard} alt="The full Chabi Figma file: every screen of the app, grouped into modules such as onboarding, homepage, portfolio, SIP, purchase flow and help center" label="Chabi app · all screens" />
+                <CanvasFrame
+                  src={figmaBoard}
+                  alt="The full Chabi Figma file: every screen of the app, grouped into modules such as onboarding, homepage, portfolio, SIP, purchase flow and help center"
+                  label="Chabi app · all screens"
+                  sizes="(min-width: 780px) 720px, 92vw"
+                />
               </div>
+              {[
+                { text: "16 modules", place: "top-[16%] -left-2 sm:-left-8 lg:-left-20", delay: "0s" },
+                { text: "Android + iOS", place: "-right-2 bottom-[14%] sm:-right-8 lg:-right-20", delay: "-3s" },
+              ].map(({ text, place, delay }) => (
+                <span className={`absolute ${place} z-10`} key={text} data-pop>
+                  <span
+                    className={`flex items-center gap-2 rounded-full border border-white bg-white/90 px-3.5 py-2 text-[12px] font-semibold text-[var(--midnight-ink)] shadow-[0_16px_34px_-14px_rgba(95,37,158,0.45)] sm:text-[13px] ${floatLoop}`}
+                    style={{ animationDelay: delay }}
+                  >
+                    <span className="size-2 rounded-full bg-[var(--voltage-violet)]" aria-hidden="true" />
+                    {text}
+                  </span>
+                </span>
+              ))}
             </div>
           </div>
           <div className="relative mt-[clamp(56px,8vw,104px)] overflow-hidden border-y border-white/10 bg-[linear-gradient(138deg,var(--case-deep),#00152f)] py-[clamp(18px,2.4vw,30px)] text-white">
@@ -698,7 +742,7 @@ export default function ChabiCaseStudy() {
 
         {/* 07 Final product: a Chabi-coloured stage, echoing the cover. */}
         <section className="group/float px-[clamp(8px,1.6vw,24px)] pt-[clamp(72px,10vw,136px)]" aria-labelledby="ui-title" data-float-scope data-dock-label="Final product" data-dock-index="07">
-          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,color-mix(in_srgb,var(--case-secondary)_20%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_10%_90%,color-mix(in_srgb,var(--case-accent)_16%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_95%_75%,color-mix(in_srgb,var(--case-primary)_30%,transparent),transparent_70%),linear-gradient(180deg,var(--case-bg),var(--case-deep))] py-[clamp(72px,10vw,136px)] text-white">
+          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,color-mix(in_srgb,var(--case-secondary)_20%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_10%_90%,color-mix(in_srgb,var(--voltage-violet)_32%,transparent),transparent_70%),radial-gradient(ellipse_45%_40%_at_95%_75%,color-mix(in_srgb,var(--case-primary)_30%,transparent),transparent_70%),linear-gradient(180deg,var(--case-bg),var(--case-deep))] py-[clamp(72px,10vw,136px)] text-white">
             <div className={container}>
               <SectionHeading
                 index="07"
@@ -715,14 +759,14 @@ export default function ChabiCaseStudy() {
                     <div className={`relative mx-auto max-w-[290px] ${floatLoop}`} style={{ animationDelay: `${index * -2}s` }}>
                       <PhoneFrame src={screen.src} alt={screen.alt} sizes="(min-width: 768px) 290px, 68vw" />
                       <span
-                        className="absolute top-[6%] -left-3 max-w-[78%] rounded-full border border-[color-mix(in_srgb,var(--case-accent)_40%,transparent)] bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-left-12"
+                        className="absolute top-[6%] -left-3 max-w-[78%] rounded-full border border-white/16 bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-left-12"
                         data-pop
                       >
                         <span className="mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-[var(--case-accent)]" aria-hidden="true" />
                         <WithRupee text={screen.callouts[0]} />
                       </span>
                       <span
-                        className="absolute -right-3 bottom-[22%] max-w-[78%] rounded-full border border-[color-mix(in_srgb,var(--case-secondary)_45%,transparent)] bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-right-12"
+                        className="absolute -right-3 bottom-[22%] max-w-[78%] rounded-full border border-white/16 bg-[var(--case-surface-raised)] px-3.5 py-2 text-[12px] font-semibold leading-tight shadow-[0_14px_30px_rgba(0,0,0,0.3)] sm:text-[13px] lg:-right-12"
                         data-pop
                       >
                         <span className="mr-2 inline-block size-1.5 -translate-y-px rounded-full bg-[var(--case-secondary)]" aria-hidden="true" />
@@ -739,21 +783,21 @@ export default function ChabiCaseStudy() {
 
         {/* Close */}
         <section className="relative isolate overflow-clip pt-[clamp(88px,12vw,160px)] pb-10" aria-labelledby="close-title" data-dock-label="Thanks for reading">
-          <Mist className="bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,color-mix(in_srgb,var(--case-secondary)_16%,transparent),transparent_70%),radial-gradient(ellipse_30%_40%_at_80%_70%,color-mix(in_srgb,var(--case-accent)_12%,transparent),transparent_70%)]" />
+          <Mist className="bg-[radial-gradient(ellipse_50%_60%_at_50%_30%,color-mix(in_srgb,var(--lavender-mist)_20%,transparent),transparent_70%),radial-gradient(ellipse_30%_40%_at_80%_70%,color-mix(in_srgb,var(--voltage-violet)_10%,transparent),transparent_70%)]" />
           <div className={`${container} text-center`}>
             <h2 className="mx-auto max-w-[14ch] text-[clamp(2.75rem,7vw,6.5rem)] font-semibold leading-[0.9] tracking-[-0.085em]" id="close-title" data-heading>
               Thanks for reading. <span className={accentText}>Let’s build yours.</span>
             </h2>
             <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--case-bg)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow] duration-200 hover:-translate-y-px hover:shadow-[0_14px_30px_rgba(0,43,91,0.3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--case-primary)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href={`mailto:${profile.email}`}
               >
                 {profile.email}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--midnight-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--case-primary)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href="/"
               >
                 <ArrowLeft size={16} aria-hidden="true" />

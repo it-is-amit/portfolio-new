@@ -16,14 +16,15 @@ type SectionHeadingProps = {
    * - `center`: centred, for showcase sections.
    */
   layout?: "stack" | "split" | "center";
-  /** Draw the large gradient numeral behind the heading, as on the home page sections. */
+  /** Draw the large gradient numeral behind the heading, as on the home page sections (not for `center`). */
   ghost?: boolean;
   className?: string;
 };
 
 /**
  * A case study section heading in the home page's language: mono "01 / Label" eyebrow, a large tight
- * display title that rises out of a blur (`data-heading`, see CaseMotion), and a short intro.
+ * display title and a short intro, each rising out of a soft blur (`data-heading`, see CaseMotion).
+ * Light sections use the site's violet; dark (Chabi navy) ones use Chabi's gold.
  */
 export function SectionHeading({
   index,
@@ -46,14 +47,16 @@ export function SectionHeading({
         className,
       )}
     >
-      {ghost ? (
+      {/* Centred headings span the width, so a numeral behind them would collide with the words. */}
+      {ghost && !center ? (
         <span
           className={cn(
-            "pointer-events-none absolute -top-[0.3em] -z-10 bg-clip-text text-[clamp(7rem,17vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none",
-            center ? "right-0 -top-[0.15em] text-[clamp(8rem,22vw,20rem)] max-md:hidden" : "right-0 max-sm:-right-2",
+            // px: with the tight tracking the glyphs overhang their box, and a clipped background only paints inside it.
+            "pointer-events-none absolute -top-[0.3em] -z-10 bg-clip-text px-[0.12em] text-[clamp(7rem,17vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none",
+            "right-0",
             onDark
               ? "bg-[linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.02)_78%)]"
-              : "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--case-primary)_26%,transparent),color-mix(in_srgb,var(--case-secondary)_5%,transparent)_78%)]",
+              : "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_22%,transparent),color-mix(in_srgb,var(--lavender-mist)_5%,transparent)_80%)]",
           )}
           aria-hidden="true"
         >
@@ -64,9 +67,9 @@ export function SectionHeading({
         <p
           className={cn(
             "font-mono text-[10px] font-semibold tracking-[0.14em] uppercase sm:text-[11px]",
-            onDark ? "text-[var(--case-accent)]" : "text-[var(--case-primary)]",
+            onDark ? "text-[var(--case-accent)]" : "text-[var(--voltage-violet)]",
           )}
-          data-reveal
+          data-heading
         >
           {index} / {eyebrow}
         </p>
@@ -90,7 +93,7 @@ export function SectionHeading({
             center && "mx-auto",
             onDark ? "text-white/70" : "text-[var(--graphite)]",
           )}
-          data-reveal
+          data-heading
         >
           {intro}
         </p>
