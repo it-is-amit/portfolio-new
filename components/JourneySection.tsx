@@ -186,15 +186,22 @@ export function JourneySection() {
                   <GraduationCap size={19} strokeWidth={1.8} aria-hidden="true" />
                 </span>
               </div>
-              <p className="journey-education-card__degree-label" aria-hidden="true">B.Tech</p>
-              <h3 id="education-title">
-                <span className="sr-only">B.Tech in </span>
-                {education.qualification.replace(/^B\.Tech in /, "")}
+              {/* The institute is the headline; the degree reads as its subtitle. */}
+              <h3
+                className="relative z-[1] mt-[clamp(14px,1.6vw,22px)] max-w-[17ch] text-[clamp(27px,2.75vw,42px)] leading-[0.96] font-bold tracking-[-0.06em] text-balance text-[var(--pure-white)]"
+                id="education-title"
+              >
+                {education.institutionName}
+                <span className="text-[var(--lavender-field)]">, {education.campus}</span>
               </h3>
-              <p className="journey-education-card__institution">{education.institution}</p>
-              <span className="journey-education-card__dates">
-                {education.dates}
-              </span>
+              <p className="relative z-[1] mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[clamp(14px,1.2vw,16px)] leading-tight font-semibold tracking-[-0.03em] text-[color-mix(in_srgb,var(--pure-white)_88%,transparent)]">
+                <span className="rounded-lg bg-[var(--lavender-field)] px-2 py-1 text-[0.95em] leading-none font-bold tracking-[-0.02em] text-[var(--accent-deep)]">B.Tech</span>
+                {education.qualification.replace(/^B\.Tech in /, "")}
+              </p>
+              <div className="relative z-[1] mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="journey-education-card__institution">{education.institution}</p>
+                <span className="journey-education-card__dates">{education.dates}</span>
+              </div>
             </AwardBadge>
 
             <ul className="journey-awards-grid" aria-label={copy.recognition}>
