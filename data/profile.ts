@@ -63,10 +63,26 @@ export const navigation = [
   { id: "what-i-do", label: "What I Do", index: "01" },
   { id: "skills", label: "Tools & Tech", index: "02" },
   { id: "journey", label: "Journey", index: "03" },
+  { id: "work", label: "Case Studies", index: "04" },
   // Selected Work is switched off for now (see components/HomeExperience.tsx).
-  // { id: "gallery", label: "Gallery", index: "04" },
-  { id: "contact", label: "Contact", index: "04" },
+  // { id: "gallery", label: "Gallery", index: "05" },
+  { id: "contact", label: "Contact", index: "05" },
 ] as const;
+
+/**
+ * Case study cards on the home page (CaseStudiesSection), in carousel order.
+ * Only Chabi is real so far; the rest are placeholders (`href: null`) until their case studies are written.
+ * `art` picks the card's illustration: "chabi" uses the app's screens, the others are drawn in CSS.
+ */
+export const caseStudies = [
+  { id: "chabi", title: "Chabi", category: "Fintech mobile app", href: "/work/chabi", art: "chabi" },
+  { id: "admin-dashboard", title: "Admin dashboard", category: "Web app", href: null, art: "dashboard" },
+  { id: "company-websites", title: "Company websites", category: "Websites", href: null, art: "website" },
+  { id: "case-study-4", title: "Case study 04", category: "Mobile app", href: null, art: "mobile" },
+  { id: "case-study-5", title: "Case study 05", category: "Design system", href: null, art: "system" },
+] as const;
+
+export type CaseStudyCard = (typeof caseStudies)[number];
 
 /** The four stages of the Capabilities scroll journey (sample concept product: the "Pulse" analytics dashboard). */
 export const capabilityStages = [
