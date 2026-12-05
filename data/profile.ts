@@ -72,14 +72,23 @@ export const navigation = [
 /**
  * Case study cards on the home page (CaseStudiesSection), in carousel order.
  * Only Chabi is real so far; the rest are placeholders (`href: null`) until their case studies are written.
+ * `role` and `work` (what I did) show on the card and beside the carousel.
  * `art` picks the card's illustration: "chabi" uses the app's screens, the others are drawn in CSS.
  */
 export const caseStudies = [
-  { id: "chabi", title: "Chabi", category: "Fintech mobile app", href: "/work/chabi", art: "chabi" },
-  { id: "admin-dashboard", title: "Admin dashboard", category: "Web app", href: null, art: "dashboard" },
-  { id: "company-websites", title: "Company websites", category: "Websites", href: null, art: "website" },
-  { id: "case-study-4", title: "Case study 04", category: "Mobile app", href: null, art: "mobile" },
-  { id: "case-study-5", title: "Case study 05", category: "Design system", href: null, art: "system" },
+  {
+    id: "chabi",
+    title: "Chabi",
+    category: "Fintech mobile app",
+    role: "UI/UX Designer",
+    work: ["Research", "Wireframes", "UI design", "Prototype"],
+    href: "/work/chabi",
+    art: "chabi",
+  },
+  { id: "admin-dashboard", title: "Admin dashboard", category: "Web app", role: null, work: [], href: null, art: "dashboard" },
+  { id: "company-websites", title: "Company websites", category: "Websites", role: null, work: [], href: null, art: "website" },
+  { id: "case-study-4", title: "Case study 04", category: "Mobile app", role: null, work: [], href: null, art: "mobile" },
+  { id: "case-study-5", title: "Case study 05", category: "Design system", role: null, work: [], href: null, art: "system" },
 ] as const;
 
 export type CaseStudyCard = (typeof caseStudies)[number];

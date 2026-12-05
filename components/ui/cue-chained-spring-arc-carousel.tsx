@@ -4,8 +4,8 @@
  * Chained Spring Arc Carousel
  * Adapted from Cue Foundations "Chained Spring Arc Carousel" (cue063, https://cuedesign.space/component/cue063).
  *
- * Cards sit on the rim of a large wheel whose pivot is below the stage. When the active card changes,
- * the last card springs to its new angle and every other card springs after its neighbour, so the change
+ * Cards sit on the rim of a large wheel whose pivot is below the stage. When the position changes, the
+ * last card springs towards its new angle and every other card springs after its neighbour, so movement
  * ripples along the arc like a plucked string. On first view the stacked cards rise and fan out.
  *
  * Size hooks (CSS variables on the root, overridable from the parent): --card-w (card height follows),
@@ -13,28 +13,33 @@
  * measured and set from JS, the CSS value only covers the first paint).
  *
  * Changes from the original, for this site:
- * - Controlled: the parent passes `activeIndex` (the home page drives it from scroll position), instead of
- *   the original's window-wide wheel listener, which would hijack page scrolling and fight Lenis.
- * - The rAF loop runs only while the stage is on screen and the cards are still moving; it stops once
- *   settled. Physics uses a fixed 60 Hz step, so springs feel the same on 60 and 120 Hz screens.
+ * - Driven from outside through `handleRef.setPosition(position)` (a card index, fractions allowed), e.g.
+ *   from scroll progress, instead of the original's window-wide wheel listener, which would hijack page
+ *   scrolling and fight Lenis. Position updates never go through React state, so scrolling re-renders nothing.
+ * - Smooth on any refresh rate: physics runs at a fixed 60 Hz step and every frame draws the blend between
+ *   the last two steps, so 90/120 Hz screens get in-between positions instead of repeated frames.
+ * - The rAF loop runs only while the stage is on screen and the cards are still moving.
+ * - React renders each card's starting transform once and never touches it again; the loop owns it.
  * - Responsive: the wheel radius and the gap between cards are measured from the stage and card size.
- * - No inline <style>, remote images or fixed full-screen layout: Tailwind classes, cards come from children.
- * - Reduced motion: no intro and no springs, cards are placed directly.
- * Transforms only, written straight to the DOM (no React render per frame).
+ * - Reduced motion (`still`): no intro and no springs, cards are placed directly.
  */
 
-import { useEffect, useLayoutEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef } from "react";
+import type { ReactNode, Ref } from "react";
 import { cn } from "@/components/ui/shader-canvas-utils/cn";
+
+export type ArcCarouselHandle = {
+  /** Card index to centre; fractions sit between two cards. */
+  setPosition: (position: number) => void;
+};
 
 type ArcCarouselProps = {
   /** One element per card, in order. */
   items: ReactNode[];
-  /** The card the arc settles on (centred, upright). */
-  activeIndex: number;
+  handleRef?: Ref<ArcCarouselHandle>;
   /** Called when the card closest to the centre changes, while the arc moves. */
   onFocusChange?: (index: number) => void;
-  /** Spring stiffness and damping for the chained ripple (per 60 Hz step), as in the original. */
+  /** Spring stiffness and damping for the chained ripple, per 60 Hz step. */
   stiffness?: number;
   damping?: number;
   /** Place cards directly: no intro and no springs (reduced motion). */
@@ -46,16 +51,20 @@ type ArcCarouselProps = {
   itemLabel: (index: number) => string;
 };
 
-/** Wheel radius from the stage width: large and gentle on desktop, tighter on phones. Must match --arc-r below. */
+/** Wheel radius from the stage width: large and gentle on desktop, tighter on phones. Matches --arc-r below. */
 const radiusFor = (width: number) => Math.min(980, Math.max(480, width * 0.62));
 const STEP_MS = 1000 / 60;
+/** Gap used for the first paint, before anything is measured. */
+const FIRST_PAINT_GAP = 16;
 
 export function ArcCarousel({
   items,
-  activeIndex,
+  handleRef,
   onFocusChange,
-  stiffness = 0.2,
-  damping = 0.4,
+  // Just past critical damping ((1 + d - d·k)² ≥ 4d): no overshoot, so no back-and-forth wobble; the ripple
+  // comes from each card trailing its neighbour.
+  stiffness = 0.12,
+  damping = 0.5,
   still = false,
   className,
   label,
@@ -67,23 +76,37 @@ export function ArcCarousel({
   const focusRef = useRef(onFocusChange);
   const startRef = useRef<() => void>(() => undefined);
   const stateRef = useRef({
-    active: activeIndex,
+    position: 0,
     angles: new Float64Array(count),
+    previous: new Float64Array(count),
     velocities: new Float64Array(count),
     /** "stacked": waiting off screen for the intro; "intro": fanning out; "chain": normal. */
     phase: "stacked" as "stacked" | "intro" | "chain",
-    gap: 16,
+    gap: FIRST_PAINT_GAP,
     radius: 800,
-    focused: activeIndex,
+    focused: 0,
     /** The stage has been on screen (the intro only ever plays once). */
     seen: false,
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     focusRef.current = onFocusChange;
   }, [onFocusChange]);
 
-  // Physics loop, measuring and the intro.
+  useImperativeHandle(
+    handleRef,
+    () => ({
+      setPosition: (position: number) => {
+        const st = stateRef.current;
+        const next = Math.min(count - 1, Math.max(0, position));
+        if (next === st.position) return;
+        st.position = next;
+        startRef.current();
+      },
+    }),
+    [count],
+  );
+
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -94,15 +117,17 @@ export function ArcCarousel({
     let visible = false;
     let introTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const target = (index: number) => (index - st.active) * st.gap;
+    const target = (index: number) => (index - st.position) * st.gap;
 
-    const write = () => {
+    /** Draws the cards at `blend` between the previous and the latest physics step (0 to 1). */
+    const write = (blend = 1) => {
       let closest = 0;
       let nearest = Infinity;
       for (let index = 0; index < count; index += 1) {
+        const angle = st.previous[index] + (st.angles[index] - st.previous[index]) * blend;
         const arm = armsRef.current[index];
-        if (arm) arm.style.transform = `rotate(${st.angles[index].toFixed(3)}deg) translate3d(0, ${-st.radius}px, 0)`;
-        const distance = Math.abs(st.angles[index]);
+        if (arm) arm.style.transform = `rotate(${angle.toFixed(3)}deg) translate3d(0, ${-st.radius}px, 0)`;
+        const distance = Math.abs(angle);
         if (distance < nearest) {
           nearest = distance;
           closest = index;
@@ -121,20 +146,22 @@ export function ArcCarousel({
     const snap = () => {
       for (let index = 0; index < count; index += 1) {
         st.angles[index] = target(index);
+        st.previous[index] = st.angles[index];
         st.velocities[index] = 0;
       }
     };
 
     /** One fixed 60 Hz step. Returns true once everything has settled. */
     const step = () => {
+      st.previous.set(st.angles);
       if (st.phase === "intro") {
         // Phase 1 (original): a slow, soft spring that fans the stack out.
         let settled = true;
         for (let index = 0; index < count; index += 1) {
           const goal = target(index);
-          st.velocities[index] = (st.velocities[index] + (goal - st.angles[index]) * 0.01) * 0.88;
+          st.velocities[index] = (st.velocities[index] + (goal - st.angles[index]) * 0.012) * 0.88;
           st.angles[index] += st.velocities[index];
-          if (Math.abs(goal - st.angles[index]) > 0.5 || Math.abs(st.velocities[index]) > 0.5) settled = false;
+          if (Math.abs(goal - st.angles[index]) > 0.4 || Math.abs(st.velocities[index]) > 0.4) settled = false;
         }
         if (settled) st.phase = "chain";
         return false;
@@ -156,15 +183,22 @@ export function ArcCarousel({
 
     const tick = (time: number) => {
       frame = 0;
-      carry = Math.min(carry + (last ? time - last : STEP_MS), STEP_MS * 6);
+      // At most 4 steps of catch-up after a slow frame, so a hiccup never turns into a jump.
+      carry = Math.min(carry + (last ? time - last : STEP_MS), STEP_MS * 4);
       last = time;
       let settled = false;
       while (carry >= STEP_MS) {
         carry -= STEP_MS;
         settled = step();
+        if (settled) break;
       }
-      write();
-      if (!settled && visible) frame = requestAnimationFrame(tick);
+      if (settled) {
+        carry = 0;
+        write(1);
+        return;
+      }
+      write(carry / STEP_MS);
+      if (visible) frame = requestAnimationFrame(tick);
     };
 
     const start = () => {
@@ -200,6 +234,7 @@ export function ArcCarousel({
       // Stack the cards at the centre (hidden by data-intro) until the stage first comes into view.
       st.phase = "stacked";
       st.angles.fill(0);
+      st.previous.fill(0);
       st.velocities.fill(0);
       root.dataset.intro = "pending";
     }
@@ -226,7 +261,7 @@ export function ArcCarousel({
           frame = 0;
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.15 },
     );
     observer.observe(root);
 
@@ -239,12 +274,6 @@ export function ArcCarousel({
       startRef.current = () => undefined;
     };
   }, [count, stiffness, damping, still]);
-
-  // New active card: the chain ripples to it.
-  useEffect(() => {
-    stateRef.current.active = Math.min(count - 1, Math.max(0, activeIndex));
-    startRef.current();
-  }, [activeIndex, count]);
 
   return (
     <div
@@ -275,9 +304,10 @@ export function ArcCarousel({
             ref={(element) => {
               armsRef.current[index] = element;
             }}
+            // First paint only: these values never change, so React never overwrites what the loop writes.
             style={{
-              transform: `rotate(calc(${index - activeIndex} * 16deg)) translate3d(0, calc(-1 * var(--arc-r)), 0)`,
-              zIndex: count - Math.abs(index - activeIndex),
+              transform: `rotate(${index * FIRST_PAINT_GAP}deg) translate3d(0, calc(-1 * var(--arc-r)), 0)`,
+              zIndex: count - index,
             }}
             role="group"
             aria-roledescription="slide"
