@@ -831,7 +831,7 @@ export default function ChabiCaseStudy() {
           </div>
         </section>
       </CaseMotion>
-      <CaseDock total={SECTION_COUNT} />
+      <CaseDock total={SECTION_COUNT} name="Chabi" />
     </main>
   );
 }

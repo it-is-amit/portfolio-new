@@ -19,9 +19,11 @@ const pad = (value: number) => String(value).padStart(2, "0");
 type CaseDockProps = {
   /** Number of numbered sections, for the "03/07" counter. */
   total: number;
+  /** Shown in the counter's place before the first numbered section, e.g. "Chabi". */
+  name: string;
 };
 
-export function CaseDock({ total }: CaseDockProps) {
+export function CaseDock({ total, name }: CaseDockProps) {
   const barRef = useRef<HTMLSpanElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
   const [section, setSection] = useState<Section | null>(null);
@@ -94,7 +96,7 @@ export function CaseDock({ total }: CaseDockProps) {
         <div className="min-w-0 flex-1 px-2.5">
           <p className="flex items-baseline gap-2 leading-none" aria-live="polite">
             <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--lavender-mist)]">
-              {section?.index && total ? `${section.index}/${pad(total)}` : "Chabi"}
+              {section?.index && total ? `${section.index}/${pad(total)}` : name}
             </span>
             <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{section?.label ?? "Case study"}</span>
             <span className="shrink-0 font-mono text-[10px] font-semibold text-white/60 tabular-nums" ref={percentRef} aria-hidden="true">

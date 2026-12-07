@@ -71,9 +71,9 @@ export const navigation = [
 
 /**
  * Case study cards on the home page (CaseStudiesSection), in carousel order.
- * Only Chabi is real so far; the rest are placeholders (`href: null`) until their case studies are written.
+ * Chabi and Company websites are real; the rest are placeholders (`href: null`) until their case studies are written.
  * `role` and `work` (what I did) show on the card and beside the carousel.
- * `art` picks the card's illustration: "chabi" uses the app's screens, the others are drawn in CSS.
+ * `art` picks the card's illustration: "chabi" and "websites" use real screens, the placeholders are drawn in CSS.
  */
 export const caseStudies = [
   {
@@ -85,8 +85,16 @@ export const caseStudies = [
     href: "/work/chabi",
     art: "chabi",
   },
+  {
+    id: "company-websites",
+    title: "Company websites",
+    category: "Website revamp",
+    role: "Designer + Developer",
+    work: ["Figma design", "Next.js build", "Performance", "SEO"],
+    href: "/work/websites",
+    art: "websites",
+  },
   { id: "admin-dashboard", title: "Admin dashboard", category: "Web app", role: null, work: [], href: null, art: "dashboard" },
-  { id: "company-websites", title: "Company websites", category: "Websites", role: null, work: [], href: null, art: "website" },
   { id: "case-study-4", title: "Case study 04", category: "Mobile app", role: null, work: [], href: null, art: "mobile" },
   { id: "case-study-5", title: "Case study 05", category: "Design system", role: null, work: [], href: null, art: "system" },
 ] as const;

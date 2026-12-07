@@ -12,6 +12,8 @@ import { caseStudies, type CaseStudyCard } from "@/data/profile";
 import { gsap, registerGsapPlugins, revealSectionHeading, ScrollTrigger } from "@/lib/gsap-client";
 import chabiGoldSip from "@/assets/case-studies/chabi/gold-sip.webp";
 import chabiHome from "@/assets/case-studies/chabi/home.webp";
+import websitesCom from "@/assets/case-studies/websites/kriscent-com-home.webp";
+import websitesIn from "@/assets/case-studies/websites/kriscent-in-home.webp";
 
 /*
  * Case studies: a fanned arc of cards (ArcCarousel) inside a tall runway whose stage is `position: sticky`
@@ -199,18 +201,23 @@ type StudyCardProps = {
   onSelect: () => void;
 };
 
-/** One card on the arc. A side card first brings itself to the centre; the centred Chabi card opens its case study. */
+/** One card on the arc. A side card first brings itself to the centre; a centred real card opens its case study. */
 function StudyCard({ study, index, focused, onSelect }: StudyCardProps) {
-  const featured = Boolean(study.href);
+  // Each real card's rim is in its own palette: Chabi gold, the websites in the site's violet.
+  const rim = study.art === "chabi" ? "gold" : study.href ? "violet" : null;
   const surface = [
     "relative block h-full w-full cursor-pointer overflow-hidden rounded-[clamp(16px,1.6vw,24px)] border text-left text-[var(--pure-white)] transition-[translate,box-shadow,border-color] duration-[400ms] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--lavender-mist)] motion-reduce:transition-none [@media(hover:hover)]:group-hover/arm:-translate-y-6",
-    featured
+    rim === "violet"
+      ? "border-[rgba(173,109,244,0.5)] shadow-[0_30px_70px_-22px_rgba(0,0,0,0.75),0_0_60px_-18px_rgba(134,47,231,0.5)] [@media(hover:hover)]:group-hover/arm:border-[rgba(173,109,244,0.8)] [@media(hover:hover)]:group-hover/arm:shadow-[0_44px_90px_-24px_rgba(0,0,0,0.8),0_0_80px_-16px_rgba(134,47,231,0.6)]"
+      : rim === "gold"
       ? "border-[rgba(255,199,44,0.42)] shadow-[0_30px_70px_-22px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,199,44,0.08),0_0_60px_-18px_rgba(255,199,44,0.35)] [@media(hover:hover)]:group-hover/arm:border-[rgba(255,199,44,0.7)] [@media(hover:hover)]:group-hover/arm:shadow-[0_44px_90px_-24px_rgba(0,0,0,0.8),0_0_80px_-16px_rgba(255,199,44,0.45)]"
       : "border-white/14 shadow-[0_26px_60px_-22px_rgba(0,0,0,0.7)] [@media(hover:hover)]:group-hover/arm:border-white/30 [@media(hover:hover)]:group-hover/arm:shadow-[0_40px_80px_-24px_rgba(0,0,0,0.8)]",
   ].join(" ");
 
   const content = study.art === "chabi" ? (
     <ChabiCardContent study={study} index={index} />
+  ) : study.art === "websites" ? (
+    <WebsitesCardContent study={study} index={index} />
   ) : (
     <>
       <CardArt art={study.art} />
@@ -312,8 +319,67 @@ function ChabiCardContent({ study, index }: { study: CaseStudyCard; index: numbe
   );
 }
 
+/** The websites case study: the two revamped homepages in browser windows, with my role, in the site's palette. */
+function WebsitesCardContent({ study, index }: { study: CaseStudyCard; index: number }) {
+  const windows = [
+    { src: websitesCom, place: "top-[11%] left-[30%] w-[86%] rotate-[6deg] opacity-90" },
+    { src: websitesIn, place: "top-[19%] left-[-10%] w-[86%] -rotate-[4deg]" },
+  ];
+  return (
+    <>
+      <span
+        className="absolute inset-0 bg-[radial-gradient(ellipse_90%_50%_at_70%_30%,rgba(134,47,231,0.45),transparent_70%),linear-gradient(165deg,#231d33,#171521_45%,#10151e)]"
+        aria-hidden="true"
+      />
+      {windows.map(({ src, place }) => (
+        <span className={`absolute ${place} overflow-hidden rounded-[clamp(6px,0.6vw,9px)] border border-white/15 bg-[#1b1726] shadow-[0_16px_30px_rgba(0,0,0,0.5)]`} key={src.src} aria-hidden="true">
+          <span className="flex gap-[3px] border-b border-white/10 bg-[#221d30] px-1.5 py-1">
+            <i className="size-1 rounded-full bg-white/30" />
+            <i className="size-1 rounded-full bg-white/30" />
+            <i className="size-1 rounded-full bg-white/30" />
+          </span>
+          <Image className="block h-auto w-full" src={src} alt="" sizes="(min-width: 1024px) 230px, 150px" />
+        </span>
+      ))}
+      <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(16,21,30,0.85)_38%,#10151e)]" aria-hidden="true" />
+
+      <span className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-[clamp(12px,1.2vw,18px)]">
+        <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-white/80">{pad(index + 1)}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="rounded-full bg-[var(--lavender-mist)] px-2 py-1 font-mono text-[8px] font-bold tracking-[0.1em] text-[#171521] uppercase max-[1023px]:hidden">Case study</span>
+          <span className="grid size-8 place-items-center rounded-full bg-white text-[var(--midnight-ink)]" aria-hidden="true">
+            <ArrowUpRight size={15} />
+          </span>
+        </span>
+      </span>
+
+      <span className="absolute inset-x-0 bottom-0 p-[clamp(13px,1.4vw,20px)]">
+        <span className="block font-mono text-[9px] font-semibold tracking-[0.12em] text-[var(--lavender-mist)] uppercase">{study.category}</span>
+        <span className="mt-1 block text-[clamp(1.3rem,2vw,1.9rem)] leading-[0.92] font-semibold tracking-[-0.06em]">
+          {study.title}
+          <span className="text-[var(--lavender-mist)]">.</span>
+        </span>
+        <span className="mt-2.5 flex items-center gap-1.5 border-t border-white/12 pt-2.5">
+          <span className="font-mono text-[8px] font-semibold tracking-[0.12em] text-white/55 uppercase">Role</span>
+          <span className="rounded-full border border-[rgba(173,109,244,0.55)] bg-[rgba(134,47,231,0.18)] px-2 py-0.5 text-[clamp(10px,0.85vw,12px)] font-semibold text-[var(--orchid-wash)]">
+            {study.role}
+          </span>
+        </span>
+        <span className="mt-2 flex flex-wrap gap-1 max-[1023px]:hidden">
+          {study.work.map((item) => (
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/80" key={item}>
+              {item}
+            </span>
+          ))}
+        </span>
+      </span>
+      <Sheen />
+    </>
+  );
+}
+
 /** Placeholder illustrations, drawn in CSS (no image requests). */
-function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi"> }) {
+function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi" | "websites"> }) {
   switch (art) {
     case "dashboard":
       return (
@@ -328,27 +394,6 @@ function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi"> }) {
               {[44, 70, 52, 88, 64].map((height, bar) => (
                 <i className="flex-1 rounded-t-[4px] bg-[linear-gradient(var(--lavender-field),rgba(235,218,253,0.35))]" style={{ height: `${height}%` }} key={bar} />
               ))}
-            </span>
-          </span>
-        </span>
-      );
-    case "website":
-      return (
-        <span className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_80%_20%,rgba(173,109,244,0.4),transparent_70%),linear-gradient(160deg,#1f2433,#111827)]" aria-hidden="true">
-          <span className="absolute top-[16%] left-[10%] h-[50%] w-[80%] overflow-hidden rounded-xl border border-white/16 bg-white/[0.07]">
-            <span className="flex gap-1 border-b border-white/10 p-2">
-              <i className="size-1.5 rounded-full bg-white/40" />
-              <i className="size-1.5 rounded-full bg-white/40" />
-              <i className="size-1.5 rounded-full bg-white/40" />
-            </span>
-            <span className="block p-[8%]">
-              <i className="block h-2.5 w-[70%] rounded-full bg-white/70" />
-              <i className="mt-2 block h-2 w-[45%] rounded-full bg-white/30" />
-              <span className="mt-[10%] grid grid-cols-3 gap-[6%]">
-                {[0, 1, 2].map((block) => (
-                  <i className="aspect-[4/5] rounded-md bg-[linear-gradient(160deg,rgba(173,109,244,0.6),rgba(173,109,244,0.15))]" key={block} />
-                ))}
-              </span>
             </span>
           </span>
         </span>

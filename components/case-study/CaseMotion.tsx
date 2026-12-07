@@ -20,6 +20,7 @@ type CaseMotionProps = {
  * - `data-mark`: a highlighter stroke (see Mark) that sweeps across its words once the text has arrived;
  *   marks in the same block run one after another.
  * - `data-tilt`: a large figure that swings up flat from a 3D tilt as it arrives.
+ * - `data-score`: a score ring (see ScoreRing) that draws itself while its number counts up.
  * - `data-float-scope`: a section with CSS float loops; `data-offscreen` is set on it while it is out of
  *   view, so its loops pause instead of running unseen.
  * Transforms and opacity only; reveals run once. The cover's entrance is CSS (no flash before hydration).
@@ -101,6 +102,26 @@ export function CaseMotion({ children, className }: CaseMotionProps) {
         );
       });
 
+      // Score rings: one tween per ring drives the stroke and the number together.
+      gsap.utils.toArray<HTMLElement>("[data-score]").forEach((element) => {
+        const score = Number(element.dataset.score);
+        const ring = element.querySelector<SVGCircleElement>("[data-ring]");
+        const count = element.querySelector<HTMLElement>("[data-count]");
+        const state = { value: 0 };
+        const paint = () => {
+          if (ring) ring.style.strokeDashoffset = String(100 - state.value);
+          if (count) count.textContent = String(Math.round(state.value));
+        };
+        paint();
+        gsap.to(state, {
+          value: score,
+          duration: 1.6,
+          ease: "power3.out",
+          onUpdate: paint,
+          scrollTrigger: { trigger: element, start: "top 88%", once: true },
+        });
+      });
+
       const pop = gsap.utils.toArray<HTMLElement>("[data-pop]");
       gsap.set(pop, { opacity: 0, scale: 0.84 });
       ScrollTrigger.batch(pop, {
@@ -129,6 +150,14 @@ export function CaseMotion({ children, className }: CaseMotionProps) {
     return () => {
       media.revert();
       context.revert();
+      // Put score rings back to their final value (they were written directly, not through gsap.set).
+      root.querySelectorAll<HTMLElement>("[data-score]").forEach((element) => {
+        const score = element.dataset.score ?? "0";
+        const ring = element.querySelector<SVGCircleElement>("[data-ring]");
+        const count = element.querySelector<HTMLElement>("[data-count]");
+        if (ring) ring.style.strokeDashoffset = "";
+        if (count) count.textContent = score;
+      });
     };
   }, [reducedMotion]);
 
