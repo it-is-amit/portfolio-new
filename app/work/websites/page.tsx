@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowLeft, ArrowUpRight, Code2, Gauge, ImageDown, LayoutTemplate, Paintbrush, Search, Workflow, X } from "lucide-react";
@@ -7,13 +8,14 @@ import { CanvasFrame } from "@/components/case-study/CanvasFrame";
 import { CaseDock } from "@/components/case-study/CaseDock";
 import { CaseMotion } from "@/components/case-study/CaseMotion";
 import { Mark } from "@/components/case-study/Mark";
-import { ScoreRing } from "@/components/case-study/ScoreRing";
 import { SectionHeading } from "@/components/case-study/SectionHeading";
 import { caseThemeStyle, type CaseTheme } from "@/components/case-study/theme";
 import { profile } from "@/data/profile";
 import figmaBoard from "@/assets/case-studies/websites/figma-board.webp";
 import comHome from "@/assets/case-studies/websites/kriscent-com-home.webp";
 import inHome from "@/assets/case-studies/websites/kriscent-in-home.webp";
+import lighthouseCom from "@/assets/case-studies/websites/lighthouse-com.webp";
+import lighthouseIn from "@/assets/case-studies/websites/lighthouse-in.webp";
 
 export const metadata: Metadata = {
   title: `Company websites revamp · Case study | ${profile.name}`,
@@ -83,27 +85,21 @@ const comChanges: Array<{ title: string; text: string; Icon: LucideIcon }> = [
   { title: "Rebuilt for speed and SEO", text: "Next.js, TypeScript and Tailwind, with performance and SEO improved.", Icon: Gauge },
 ];
 
+/** The real Lighthouse reports, as captured on the live sites (scores repeated in the alt text). */
 const results = [
   {
     site: "kriscent.com",
     href: "https://kriscent.com",
-    scores: [
-      ["Performance", 100],
-      ["Accessibility", 100],
-      ["Best Practices", 96],
-      ["SEO", 100],
-    ],
+    report: lighthouseCom,
+    alt: "Google Lighthouse report for kriscent.com: Performance 100, Accessibility 100, Best Practices 96, SEO 100.",
   },
   {
     site: "kriscent.in",
     href: "https://kriscent.in",
-    scores: [
-      ["Performance", 98],
-      ["Best Practices", 96],
-      ["SEO", 92],
-    ],
+    report: lighthouseIn,
+    alt: "Google Lighthouse report for kriscent.in: Performance 98, Best Practices 96, SEO 92.",
   },
-] as const;
+];
 
 /** The home page's dark section background (as on the Case studies and Tools sections). */
 const siteDark =
@@ -480,7 +476,7 @@ export default function WebsitesCaseStudy() {
           </div>
         </section>
 
-        {/* 06 Results: live Lighthouse scores, drawn as rings. */}
+        {/* 06 Results: the real Lighthouse reports of both live sites. */}
         <section
           className={`relative isolate overflow-clip ${siteDark} py-[clamp(88px,12vw,168px)] text-white`}
           aria-labelledby="results-title"
@@ -497,12 +493,12 @@ export default function WebsitesCaseStudy() {
               onDark
               ghost={false}
               title={<>Green across <span className="text-[var(--lavender-mist)]">the board.</span></>}
-              intro="Google Lighthouse scores of both live websites after the revamp. Every score is 90 or above."
+              intro="The real Google Lighthouse reports of both live websites after the revamp. Every score is 90 or above."
             />
-            <div className="mt-12 grid gap-5 sm:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:gap-8">
-              {results.map(({ site, href, scores }) => (
-                <article className="rounded-[clamp(24px,3vw,36px)] border border-white/12 bg-white/[0.04] p-[clamp(22px,3vw,40px)]" key={site} data-reveal>
-                  <div className="flex items-center justify-between gap-4">
+            <div className="mt-12 grid gap-5 sm:mt-16 lg:grid-cols-2 lg:gap-8">
+              {results.map(({ site, href, report, alt }) => (
+                <article className="rounded-[clamp(24px,3vw,36px)] border border-white/12 bg-white/[0.04] p-[clamp(14px,2vw,28px)]" key={site} data-reveal>
+                  <div className="flex items-center justify-between gap-4 px-[clamp(6px,0.8vw,12px)] pt-[clamp(6px,0.8vw,12px)]">
                     <h3 className="text-[clamp(1.5rem,2.4vw,2.25rem)] leading-none font-semibold tracking-[-0.055em]">{site}</h3>
                     <a
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-white/80 transition-colors duration-200 hover:border-white/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lavender-mist)] motion-reduce:transition-none"
@@ -515,11 +511,14 @@ export default function WebsitesCaseStudy() {
                       <span className="sr-only">: {site} (opens in a new tab)</span>
                     </a>
                   </div>
-                  <div className={`mt-8 grid gap-y-8 ${scores.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
-                    {scores.map(([name, score]) => (
-                      <ScoreRing score={score} label={name} key={name} />
-                    ))}
-                  </div>
+                  <figure className="m-0 mt-[clamp(14px,1.8vw,24px)]">
+                    <div className="overflow-hidden rounded-[clamp(12px,1.4vw,20px)] border border-white/10 bg-[#212121] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+                      <Image className="block h-auto w-full" src={report} alt={alt} sizes="(min-width: 1024px) 46vw, 92vw" />
+                    </div>
+                    <figcaption className="mt-3 px-[clamp(6px,0.8vw,12px)] font-mono text-[10px] font-semibold tracking-[0.12em] text-white/60 uppercase">
+                      Google Lighthouse · real report
+                    </figcaption>
+                  </figure>
                 </article>
               ))}
             </div>
