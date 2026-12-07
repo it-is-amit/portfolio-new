@@ -6,8 +6,10 @@ const tones = {
   gold: "[--mark:color-mix(in_srgb,#FFC72C_72%,transparent)]",
   /** The site's violet, light, for light backgrounds. */
   violet: "[--mark:color-mix(in_srgb,var(--orchid-wash)_55%,transparent)]",
-  /** The site's violet, solid, for white text on Chabi navy. */
+  /** The site's violet, solid, for white text on the dark violet bands. */
   violetSolid: "[--mark:var(--voltage-violet)]",
+  /** Chabi's royal blue, solid, for white text inside the Chabi-coloured blocks. */
+  chabi: "[--mark:var(--case-primary)]",
 } as const;
 
 type MarkProps = {
