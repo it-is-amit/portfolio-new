@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Droplets } from "lucide-react";
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { ArcCarousel, type ArcCarouselHandle } from "@/components/ui/cue-chained-spring-arc-carousel";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
@@ -216,8 +216,8 @@ function StudyCard({ study, index, focused, onSelect }: StudyCardProps) {
 
   const content = study.art === "chabi" ? (
     <ChabiCardContent study={study} index={index} />
-  ) : study.art === "websites" ? (
-    <WebsitesCardContent study={study} index={index} />
+  ) : study.art === "websites" || study.art === "ocems" ? (
+    <VioletCardContent study={study} index={index} art={study.art === "websites" ? <WebsitesCardArt /> : <OcemsCardArt />} />
   ) : (
     <>
       <CardArt art={study.art} />
@@ -319,8 +319,8 @@ function ChabiCardContent({ study, index }: { study: CaseStudyCard; index: numbe
   );
 }
 
-/** The websites case study: the two revamped homepages in browser windows, with my role, in the site's palette. */
-function WebsitesCardContent({ study, index }: { study: CaseStudyCard; index: number }) {
+/** The websites case study: the two revamped homepages in browser windows. */
+function WebsitesCardArt() {
   const windows = [
     { src: websitesCom, place: "top-[11%] left-[30%] w-[86%] rotate-[6deg] opacity-90" },
     { src: websitesIn, place: "top-[19%] left-[-10%] w-[86%] -rotate-[4deg]" },
@@ -343,6 +343,33 @@ function WebsitesCardContent({ study, index }: { study: CaseStudyCard; index: nu
       ))}
       <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(16,21,30,0.85)_38%,#10151e)]" aria-hidden="true" />
 
+    </>
+  );
+}
+
+/** OCEMS is confidential, so its card is abstract: ripples spreading from a water drop. Static (no loop on the carousel). */
+function OcemsCardArt() {
+  return (
+    <span className="absolute inset-0" aria-hidden="true">
+      <span className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_32%,rgba(134,47,231,0.5),transparent_70%),linear-gradient(165deg,#231d33,#171521_45%,#10151e)]" />
+      <span className="absolute top-[34%] left-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2">
+        {["scale-[0.3]", "scale-[0.48]", "scale-[0.68]", "scale-[0.9]"].map((ring, index) => (
+          <span className={`absolute inset-0 rounded-full border border-[rgba(173,109,244,0.5)] ${ring}`} style={{ opacity: 1 - index * 0.2 }} key={ring} />
+        ))}
+      </span>
+      <span className="absolute top-[34%] left-1/2 grid aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.25),rgba(134,47,231,0.45)_55%,rgba(23,21,33,0.9))] shadow-[0_18px_40px_-12px_rgba(134,47,231,0.8)]">
+        <Droplets className="size-[46%] text-white" strokeWidth={1.6} />
+      </span>
+      <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(16,21,30,0.85)_38%,#10151e)]" />
+    </span>
+  );
+}
+
+/** A real case study card in the site's palette: art on top, then the title, my role and what I did. */
+function VioletCardContent({ study, index, art }: { study: CaseStudyCard; index: number; art: ReactNode }) {
+  return (
+    <>
+      {art}
       <span className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-[clamp(12px,1.2vw,18px)]">
         <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-white/80">{pad(index + 1)}</span>
         <span className="flex items-center gap-1.5">
@@ -379,7 +406,7 @@ function WebsitesCardContent({ study, index }: { study: CaseStudyCard; index: nu
 }
 
 /** Placeholder illustrations, drawn in CSS (no image requests). */
-function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi" | "websites"> }) {
+function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi" | "websites" | "ocems"> }) {
   switch (art) {
     case "dashboard":
       return (
@@ -395,17 +422,6 @@ function CardArt({ art }: { art: Exclude<CaseStudyCard["art"], "chabi" | "websit
                 <i className="flex-1 rounded-t-[4px] bg-[linear-gradient(var(--lavender-field),rgba(235,218,253,0.35))]" style={{ height: `${height}%` }} key={bar} />
               ))}
             </span>
-          </span>
-        </span>
-      );
-    case "mobile":
-      return (
-        <span className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_100%,rgba(173,109,244,0.45),transparent_70%),linear-gradient(160deg,#ebdafd,#bd8ff0)]" aria-hidden="true">
-          <span className="absolute top-[13%] left-1/2 h-[56%] w-[44%] -translate-x-1/2 rounded-[18px] border-[3px] border-[#2b1350] bg-[#f8f4ff] p-[7%] shadow-[0_18px_36px_rgba(43,19,80,0.35)]">
-            <i className="mx-auto block h-1 w-[36%] rounded-full bg-[#2b1350]/30" />
-            <i className="mt-[16%] block aspect-[2/1] rounded-lg bg-[linear-gradient(135deg,#862fe7,#ad6df4)]" />
-            <i className="mt-[12%] block h-1.5 w-[80%] rounded-full bg-[#2b1350]/25" />
-            <i className="mt-[8%] block h-1.5 w-[55%] rounded-full bg-[#2b1350]/15" />
           </span>
         </span>
       );

@@ -9,7 +9,7 @@ import { CaseDock } from "@/components/case-study/CaseDock";
 import { CaseMotion } from "@/components/case-study/CaseMotion";
 import { Mark } from "@/components/case-study/Mark";
 import { SectionHeading } from "@/components/case-study/SectionHeading";
-import { caseThemeStyle, type CaseTheme } from "@/components/case-study/theme";
+import { caseThemeStyle, siteCaseTheme } from "@/components/case-study/theme";
 import { profile } from "@/data/profile";
 import figmaBoard from "@/assets/case-studies/websites/figma-board.webp";
 import comHome from "@/assets/case-studies/websites/kriscent-com-home.webp";
@@ -24,24 +24,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/work/websites" },
 };
 
-/**
- * This case study is in the site's own theme: the shared case-study components read these variables,
- * so their accents come out in the site's violet. The two websites appear only inside browser frames.
- */
-const siteTheme: CaseTheme = {
-  bg: "#171521",
-  deep: "#10151e",
-  surface: "#231d33",
-  surfaceRaised: "#2c2440",
-  primary: "#862fe7",
-  secondary: "#bd8ff0",
-  accent: "#ad6df4",
-  ink: "#FFFFFF",
-  muted: "rgba(255, 255, 255, 0.7)",
-  line: "rgba(255, 255, 255, 0.1)",
-};
-
-/** Numbered sections, for the dock's counter. */
+/** In the site's own theme: the two websites appear only inside browser frames. Numbered sections, for the dock's counter. */
 const SECTION_COUNT = 6;
 
 const facts = [
@@ -164,7 +147,7 @@ export default function WebsitesCaseStudy() {
   return (
     <main
       className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
-      style={caseThemeStyle(siteTheme)}
+      style={caseThemeStyle(siteCaseTheme)}
     >
       <CaseMotion>
         {/* Cover: a dark violet card, the two new homepages fanned in browser windows. */}

@@ -36,3 +36,20 @@ export function caseThemeStyle(theme: CaseTheme): CSSProperties {
     "--case-line": theme.line,
   } as CSSProperties;
 }
+
+/**
+ * The site's own palette as a case theme (violet on ink), for case studies that stay in the site theme,
+ * like the company websites and OCEMS: the shared case-study components read these variables.
+ */
+export const siteCaseTheme: CaseTheme = {
+  bg: "#171521",
+  deep: "#10151e",
+  surface: "#231d33",
+  surfaceRaised: "#2c2440",
+  primary: "#862fe7",
+  secondary: "#bd8ff0",
+  accent: "#ad6df4",
+  ink: "#FFFFFF",
+  muted: "rgba(255, 255, 255, 0.7)",
+  line: "rgba(255, 255, 255, 0.1)",
+};
