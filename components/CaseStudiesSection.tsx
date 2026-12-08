@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } 
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Droplets } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { ArcCarousel, type ArcCarouselHandle } from "@/components/ui/cue-chained-spring-arc-carousel";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
@@ -12,6 +12,7 @@ import { caseStudies, type CaseStudyCard } from "@/data/profile";
 import { gsap, registerGsapPlugins, revealSectionHeading, ScrollTrigger } from "@/lib/gsap-client";
 import chabiGoldSip from "@/assets/case-studies/chabi/gold-sip.webp";
 import chabiHome from "@/assets/case-studies/chabi/home.webp";
+import ocemsPlant from "@/assets/case-studies/ocems/plant-card.webp";
 import websitesCom from "@/assets/case-studies/websites/kriscent-com-home.webp";
 import websitesIn from "@/assets/case-studies/websites/kriscent-in-home.webp";
 
@@ -347,20 +348,12 @@ function WebsitesCardArt() {
   );
 }
 
-/** OCEMS is confidential, so its card is abstract: ripples spreading from a water drop. Static (no loop on the carousel). */
+/** OCEMS is confidential (no screens), so its card shows a treatment plant photo (a generated stand-in). */
 function OcemsCardArt() {
   return (
     <span className="absolute inset-0" aria-hidden="true">
-      <span className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_32%,rgba(134,47,231,0.5),transparent_70%),linear-gradient(165deg,#231d33,#171521_45%,#10151e)]" />
-      <span className="absolute top-[34%] left-1/2 aspect-square w-[150%] -translate-x-1/2 -translate-y-1/2">
-        {["scale-[0.3]", "scale-[0.48]", "scale-[0.68]", "scale-[0.9]"].map((ring, index) => (
-          <span className={`absolute inset-0 rounded-full border border-[rgba(173,109,244,0.5)] ${ring}`} style={{ opacity: 1 - index * 0.2 }} key={ring} />
-        ))}
-      </span>
-      <span className="absolute top-[34%] left-1/2 grid aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.25),rgba(134,47,231,0.45)_55%,rgba(23,21,33,0.9))] shadow-[0_18px_40px_-12px_rgba(134,47,231,0.8)]">
-        <Droplets className="size-[46%] text-white" strokeWidth={1.6} />
-      </span>
-      <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(16,21,30,0.85)_38%,#10151e)]" />
+      <Image className="absolute inset-0 size-full object-cover" src={ocemsPlant} alt="" sizes="(min-width: 1024px) 260px, 170px" />
+      <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,21,33,0.35),rgba(23,21,33,0.15)_35%,rgba(16,21,30,0.9)_62%,#10151e),radial-gradient(ellipse_80%_50%_at_50%_100%,rgba(134,47,231,0.4),transparent_70%)]" />
     </span>
   );
 }

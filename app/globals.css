@@ -24,8 +24,7 @@
   /* Phones slide up from below the cover card's bottom edge (the card clips them), then float. */
   --animate-case-phone: case-phone 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-case-float: case-float 6s ease-in-out infinite;
-  /* OCEMS: water ripples spreading out, and a reading travelling along a line (transform + opacity only). */
-  --animate-case-ripple: case-ripple 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  /* OCEMS: a reading travelling along a line (transform + opacity only). */
   --animate-case-travel: case-travel 2.4s linear infinite;
   @keyframes case-rise {
     from { opacity: 0; transform: translateY(32px); }
@@ -38,11 +37,6 @@
   @keyframes case-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-14px); }
-  }
-  @keyframes case-ripple {
-    0% { transform: scale(0.55); opacity: 0; }
-    25% { opacity: 1; }
-    100% { transform: scale(1.2); opacity: 0; }
   }
   @keyframes case-travel {
     0% { transform: translateX(0); opacity: 0; }
