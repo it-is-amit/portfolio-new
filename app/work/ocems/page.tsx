@@ -237,13 +237,13 @@ export default function OcemsCaseStudy() {
       style={caseThemeStyle(siteCaseTheme)}
     >
       <CaseMotion>
-        {/* Cover: a soft, blurred plant photo under a dark violet overlay; the story on the left. */}
+        {/* Cover: a treatment plant photo under a dark violet overlay; the story on the left. */}
         <section className="px-[var(--layout-hero-inset)] pt-[var(--layout-hero-inset)]" aria-labelledby="case-title" data-dock-label="Case study">
           <div
             className={`relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/10 bg-[#10151e] text-white lg:h-[clamp(600px,calc(88svh-var(--layout-hero-inset)),880px)]`}
           >
             <Image
-              className="absolute inset-0 -z-20 size-full scale-105 object-cover"
+              className="absolute inset-0 -z-20 size-full object-cover"
               src={plantCover}
               alt=""
               sizes="100vw"
