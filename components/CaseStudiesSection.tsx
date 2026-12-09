@@ -204,11 +204,13 @@ type StudyCardProps = {
 
 /** One card on the arc. A side card first brings itself to the centre; a centred real card opens its case study. */
 function StudyCard({ study, index, focused, onSelect }: StudyCardProps) {
-  // Each real card's rim is in its own palette: Chabi gold, the websites in the site's violet.
-  const rim = study.art === "chabi" ? "gold" : study.href ? "violet" : null;
+  // Each real card's rim is in its own palette: Chabi gold, the websites red, OCEMS the site's violet.
+  const rim = study.art === "chabi" ? "gold" : study.art === "websites" ? "red" : study.href ? "violet" : null;
   const surface = [
     "relative block h-full w-full cursor-pointer overflow-hidden rounded-[clamp(16px,1.6vw,24px)] border text-left text-[var(--pure-white)] transition-[translate,box-shadow,border-color] duration-[400ms] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--lavender-mist)] motion-reduce:transition-none [@media(hover:hover)]:group-hover/arm:-translate-y-6",
-    rim === "violet"
+    rim === "red"
+      ? "border-[rgba(255,90,95,0.5)] shadow-[0_30px_70px_-22px_rgba(0,0,0,0.75),0_0_60px_-18px_rgba(229,57,53,0.5)] [@media(hover:hover)]:group-hover/arm:border-[rgba(255,90,95,0.8)] [@media(hover:hover)]:group-hover/arm:shadow-[0_44px_90px_-24px_rgba(0,0,0,0.8),0_0_80px_-16px_rgba(229,57,53,0.6)]"
+      : rim === "violet"
       ? "border-[rgba(173,109,244,0.5)] shadow-[0_30px_70px_-22px_rgba(0,0,0,0.75),0_0_60px_-18px_rgba(134,47,231,0.5)] [@media(hover:hover)]:group-hover/arm:border-[rgba(173,109,244,0.8)] [@media(hover:hover)]:group-hover/arm:shadow-[0_44px_90px_-24px_rgba(0,0,0,0.8),0_0_80px_-16px_rgba(134,47,231,0.6)]"
       : rim === "gold"
       ? "border-[rgba(255,199,44,0.42)] shadow-[0_30px_70px_-22px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,199,44,0.08),0_0_60px_-18px_rgba(255,199,44,0.35)] [@media(hover:hover)]:group-hover/arm:border-[rgba(255,199,44,0.7)] [@media(hover:hover)]:group-hover/arm:shadow-[0_44px_90px_-24px_rgba(0,0,0,0.8),0_0_80px_-16px_rgba(255,199,44,0.45)]"
@@ -218,7 +220,11 @@ function StudyCard({ study, index, focused, onSelect }: StudyCardProps) {
   const content = study.art === "chabi" ? (
     <ChabiCardContent study={study} index={index} />
   ) : study.art === "websites" || study.art === "ocems" ? (
-    <VioletCardContent study={study} index={index} art={study.art === "websites" ? <WebsitesCardArt /> : <OcemsCardArt />} />
+    study.art === "websites" ? (
+      <RealCardContent study={study} index={index} tone="red" art={<WebsitesCardArt />} />
+    ) : (
+      <RealCardContent study={study} index={index} tone="violet" art={<OcemsCardArt />} />
+    )
   ) : (
     <>
       <CardArt art={study.art} />
@@ -320,7 +326,7 @@ function ChabiCardContent({ study, index }: { study: CaseStudyCard; index: numbe
   );
 }
 
-/** The websites case study: the two revamped homepages in browser windows. */
+/** The websites case study: the two revamped homepages in browser windows, on a red ground. */
 function WebsitesCardArt() {
   const windows = [
     { src: websitesCom, place: "top-[11%] left-[30%] w-[86%] rotate-[6deg] opacity-90" },
@@ -329,12 +335,12 @@ function WebsitesCardArt() {
   return (
     <>
       <span
-        className="absolute inset-0 bg-[radial-gradient(ellipse_90%_50%_at_70%_30%,rgba(134,47,231,0.45),transparent_70%),linear-gradient(165deg,#231d33,#171521_45%,#10151e)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_90%_50%_at_70%_30%,rgba(229,57,53,0.45),transparent_70%),linear-gradient(165deg,#2b1517,#1c1012_45%,#130d0f)]"
         aria-hidden="true"
       />
       {windows.map(({ src, place }) => (
-        <span className={`absolute ${place} overflow-hidden rounded-[clamp(6px,0.6vw,9px)] border border-white/15 bg-[#1b1726] shadow-[0_16px_30px_rgba(0,0,0,0.5)]`} key={src.src} aria-hidden="true">
-          <span className="flex gap-[3px] border-b border-white/10 bg-[#221d30] px-1.5 py-1">
+        <span className={`absolute ${place} overflow-hidden rounded-[clamp(6px,0.6vw,9px)] border border-white/15 bg-[#24161a] shadow-[0_16px_30px_rgba(0,0,0,0.5)]`} key={src.src} aria-hidden="true">
+          <span className="flex gap-[3px] border-b border-white/10 bg-[#2c1b1f] px-1.5 py-1">
             <i className="size-1 rounded-full bg-white/30" />
             <i className="size-1 rounded-full bg-white/30" />
             <i className="size-1 rounded-full bg-white/30" />
@@ -342,8 +348,7 @@ function WebsitesCardArt() {
           <Image className="block h-auto w-full" src={src} alt="" sizes="(min-width: 1024px) 230px, 150px" />
         </span>
       ))}
-      <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(16,21,30,0.85)_38%,#10151e)]" aria-hidden="true" />
-
+      <span className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(transparent,rgba(19,13,15,0.85)_38%,#130d0f)]" aria-hidden="true" />
     </>
   );
 }
@@ -358,15 +363,30 @@ function OcemsCardArt() {
   );
 }
 
-/** A real case study card in the site's palette: art on top, then the title, my role and what I did. */
-function VioletCardContent({ study, index, art }: { study: CaseStudyCard; index: number; art: ReactNode }) {
+/** Accent classes for a real card's tone (full class names, so Tailwind sees them). */
+const cardTones = {
+  violet: {
+    accent: "text-[var(--lavender-mist)]",
+    pill: "bg-[var(--lavender-mist)] text-[#171521]",
+    role: "border-[rgba(173,109,244,0.55)] bg-[rgba(134,47,231,0.18)] text-[var(--orchid-wash)]",
+  },
+  red: {
+    accent: "text-[#ff6b6b]",
+    pill: "bg-[#ff5a5f] text-[#1a0d0e]",
+    role: "border-[rgba(255,90,95,0.55)] bg-[rgba(229,57,53,0.18)] text-[#ffb4b4]",
+  },
+} as const;
+
+/** A real case study card: art on top, then the title, my role and what I did, accented in its tone. */
+function RealCardContent({ study, index, art, tone }: { study: CaseStudyCard; index: number; art: ReactNode; tone: keyof typeof cardTones }) {
+  const colors = cardTones[tone];
   return (
     <>
       {art}
       <span className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-[clamp(12px,1.2vw,18px)]">
         <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-white/80">{pad(index + 1)}</span>
         <span className="flex items-center gap-1.5">
-          <span className="rounded-full bg-[var(--lavender-mist)] px-2 py-1 font-mono text-[8px] font-bold tracking-[0.1em] text-[#171521] uppercase max-[1023px]:hidden">Case study</span>
+          <span className={`rounded-full px-2 py-1 font-mono text-[8px] font-bold tracking-[0.1em] uppercase max-[1023px]:hidden ${colors.pill}`}>Case study</span>
           <span className="grid size-8 place-items-center rounded-full bg-white text-[var(--midnight-ink)]" aria-hidden="true">
             <ArrowUpRight size={15} />
           </span>
@@ -374,14 +394,14 @@ function VioletCardContent({ study, index, art }: { study: CaseStudyCard; index:
       </span>
 
       <span className="absolute inset-x-0 bottom-0 p-[clamp(13px,1.4vw,20px)]">
-        <span className="block font-mono text-[9px] font-semibold tracking-[0.12em] text-[var(--lavender-mist)] uppercase">{study.category}</span>
+        <span className={`block font-mono text-[9px] font-semibold tracking-[0.12em] uppercase ${colors.accent}`}>{study.category}</span>
         <span className="mt-1 block text-[clamp(1.3rem,2vw,1.9rem)] leading-[0.92] font-semibold tracking-[-0.06em]">
           {study.title}
-          <span className="text-[var(--lavender-mist)]">.</span>
+          <span className={colors.accent}>.</span>
         </span>
         <span className="mt-2.5 flex items-center gap-1.5 border-t border-white/12 pt-2.5">
           <span className="font-mono text-[8px] font-semibold tracking-[0.12em] text-white/55 uppercase">Role</span>
-          <span className="rounded-full border border-[rgba(173,109,244,0.55)] bg-[rgba(134,47,231,0.18)] px-2 py-0.5 text-[clamp(10px,0.85vw,12px)] font-semibold text-[var(--orchid-wash)]">
+          <span className={`rounded-full border px-2 py-0.5 text-[clamp(10px,0.85vw,12px)] font-semibold ${colors.role}`}>
             {study.role}
           </span>
         </span>
