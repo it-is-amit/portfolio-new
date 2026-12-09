@@ -63,10 +63,51 @@ export const navigation = [
   { id: "what-i-do", label: "What I Do", index: "01" },
   { id: "skills", label: "Tools & Tech", index: "02" },
   { id: "journey", label: "Journey", index: "03" },
+  { id: "work", label: "Case Studies", index: "04" },
   // Selected Work is switched off for now (see components/HomeExperience.tsx).
-  // { id: "gallery", label: "Gallery", index: "04" },
-  { id: "contact", label: "Contact", index: "04" },
+  // { id: "gallery", label: "Gallery", index: "05" },
+  { id: "contact", label: "Contact", index: "05" },
 ] as const;
+
+/**
+ * Case study cards on the home page (CaseStudiesSection), in carousel order.
+ * Chabi, Company websites and OCEMS are real; the rest are placeholders (`href: null`) until their case studies are written.
+ * `role` and `work` (what I did) show on the card and beside the carousel.
+ * `art` picks the card's illustration: "chabi" and "websites" use real screens; "ocems" (confidential) and the placeholders are drawn in CSS.
+ */
+export const caseStudies = [
+  {
+    id: "chabi",
+    title: "Chabi",
+    category: "Fintech mobile app",
+    role: "UI/UX Designer",
+    work: ["Research", "Wireframes", "UI design", "Prototype"],
+    href: "/work/chabi",
+    art: "chabi",
+  },
+  {
+    id: "company-websites",
+    title: "Company websites",
+    category: "Website revamp",
+    role: "Designer + Developer",
+    work: ["Figma design", "Next.js build", "Performance", "SEO"],
+    href: "/work/websites",
+    art: "websites",
+  },
+  {
+    id: "ocems",
+    title: "OCEMS",
+    category: "Monitoring web app",
+    role: "Frontend Developer",
+    work: ["React + Redux", "Role-based auth", "Real-time data", "Performance"],
+    href: "/work/ocems",
+    art: "ocems",
+  },
+  { id: "admin-dashboard", title: "Admin dashboard", category: "Web app", role: null, work: [], href: null, art: "dashboard" },
+  { id: "case-study-5", title: "Case study 05", category: "Design system", role: null, work: [], href: null, art: "system" },
+] as const;
+
+export type CaseStudyCard = (typeof caseStudies)[number];
 
 /** The four stages of the Capabilities scroll journey (sample concept product: the "Pulse" analytics dashboard). */
 export const capabilityStages = [
@@ -132,6 +173,8 @@ export const journey = [
 export const education = {
   qualification: "B.Tech in Computer Science and Engineering",
   institution: "IIIT Surat",
+  institutionName: "Indian Institute of Information Technology",
+  campus: "Surat",
   dates: "2017 - 2021",
 } as const;
 
