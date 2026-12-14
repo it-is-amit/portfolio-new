@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { profile } from "@/data/profile";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import { preloaderBootScript } from "@/lib/preloader-boot";
@@ -76,7 +77,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Runs before the first paint so the intro loader shows from the very first frame. */}
         <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: page views only, no cookies. Loads after the page and only reports on Vercel. */}
+        <Analytics />
+      </body>
     </html>
   );
 }

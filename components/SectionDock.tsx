@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { Home, Mail, PanelsTopLeft, Route, Sparkles } from "lucide-react";
+import { Home, Layers, Mail, PanelsTopLeft, Route, Sparkles } from "lucide-react";
 import type { LiquidGlass as LiquidGlassSurface, LiquidGlassMaterial } from "apple-liquid-glass-webgl";
 import { navigation } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
@@ -15,6 +15,7 @@ const icons = {
   "what-i-do": PanelsTopLeft,
   skills: Sparkles,
   journey: Route,
+  work: Layers,
   // gallery: Images, (Selected Work is switched off for now; see components/HomeExperience.tsx)
   contact: Mail,
 } as const;
@@ -144,7 +145,7 @@ export function SectionDock() {
         const x = box.left + box.width / 2;
         const y = box.top + box.height / 2;
         const backdropElement = document.elementsFromPoint(x, y).find((element) => !dock.contains(element));
-        const darkSelector = ".section-skills, .section-gallery__stage, .site-footer, .cap[data-tone='dark']";
+        const darkSelector = ".section-skills, .section-work, .section-gallery__stage, .site-footer, .cap[data-tone='dark']";
         const darkSurface = Boolean(backdropElement?.closest(darkSelector));
         // The site scrollbar (see scrollbarClassName in app/layout.tsx) matches the surface beside it, mid-screen.
         const besideScrollbar = document.elementFromPoint(window.innerWidth - 24, window.innerHeight / 2);

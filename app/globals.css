@@ -18,6 +18,53 @@
 
   /* Springy ease with a little overshoot, for small hover / tap feedback. */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Case study covers: CSS (not JS) so they play from the first paint, with no flash before hydration. */
+  --animate-case-rise: case-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Phones slide up from below the cover card's bottom edge (the card clips them), then float. */
+  --animate-case-phone: case-phone 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-case-float: case-float 6s ease-in-out infinite;
+  /* OCEMS: a reading travelling along a line (transform + opacity only). */
+  --animate-case-travel: case-travel 2.4s linear infinite;
+  @keyframes case-rise {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes case-phone {
+    from { transform: translateY(125%); }
+    to { transform: none; }
+  }
+  @keyframes case-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes case-travel {
+    0% { transform: translateX(0); opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  /*
+   * Wireframe canvas: a collaborator cursor drifting between the frames. The mover is a full-size box,
+   * so translate percentages are of the canvas; the cursor sits at its top-left corner.
+   */
+  --animate-case-cursor: case-cursor 16s ease-in-out infinite;
+  @keyframes case-cursor {
+    0%, 100% { transform: translate(14%, 30%); }
+    22% { transform: translate(36%, 66%); }
+    46% { transform: translate(60%, 22%); }
+    72% { transform: translate(84%, 60%); }
+  }
+  /* Case studies carousel: the focused card's details swap in. */
+  --animate-work-swap: work-swap 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes work-swap {
+    from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+  /* Case study module strip: two copies side by side, so moving by half loops seamlessly. */
+  --animate-case-marquee: case-marquee 60s linear infinite;
+  @keyframes case-marquee {
+    to { transform: translateX(-50%); }
+  }
 }
 
 @theme inline {
@@ -2913,11 +2960,7 @@
     pointer-events: none;
   }
 
-  .journey-education-card__topline,
-  .journey-education-card__degree-label,
-  .journey-education-card h3,
-  .journey-education-card__institution,
-  .journey-education-card__dates {
+  .journey-education-card__topline {
     position: relative;
     z-index: 1;
   }
@@ -2945,28 +2988,9 @@
     color: var(--lavender-field);
   }
 
-  .journey-education-card__degree-label {
-    margin: 17px 0 5px;
-    color: var(--lavender-field);
-    font-size: clamp(42px, 4vw, 58px);
-    font-weight: 750;
-    line-height: 0.9;
-    letter-spacing: -0.08em;
-  }
-
-  .journey-education-card h3 {
-    max-width: 440px;
-    margin: 0;
-    color: var(--pure-white);
-    font-size: clamp(15px, 1.45vw, 19px);
-    font-weight: 650;
-    line-height: 1.24;
-    letter-spacing: -0.04em;
-  }
-
   .journey-education-card__institution {
     display: inline-flex;
-    margin: 13px 0 0;
+    margin: 0;
     padding: 6px 10px;
     border: 1px solid color-mix(in srgb, var(--pure-white) 16%, transparent);
     border-radius: var(--shape-radius-pill);
@@ -2978,7 +3002,6 @@
 
   .journey-education-card__dates {
     display: block;
-    margin-top: 9px;
     color: color-mix(in srgb, var(--pure-white) 62%, transparent);
     font-size: 11px;
     font-weight: 600;
