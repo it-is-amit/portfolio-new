@@ -637,8 +637,8 @@ export default function ChabiCaseStudy() {
                       style={{ background: swatch.hex, color: swatch.light ? "var(--midnight-ink)" : "#fff" }}
                     >
                       <span className="text-[15px] leading-tight font-semibold">{swatch.name}</span>
-                      <span className="mt-1 font-mono text-[10px] opacity-70">{swatch.hex}</span>
-                      <span className="mt-2 text-[13px] leading-snug font-medium opacity-85 sm:line-clamp-2 sm:min-h-[2.5em]">{swatch.why}</span>
+                      <span className="mt-1 font-mono text-[10px]">{swatch.hex}</span>
+                      <span className="mt-2 text-[13px] leading-snug font-medium opacity-95 sm:line-clamp-2 sm:min-h-[2.5em]">{swatch.why}</span>
                     </li>
                   ))}
                 </ul>
@@ -666,7 +666,7 @@ export default function ChabiCaseStudy() {
                   {typeWeights.map(({ weight, name, use }) => (
                     <li key={name}>
                       <span className="block font-[family-name:var(--font-inter)] text-lg tracking-[-0.01em]" style={{ fontWeight: weight }}>
-                        {name} <span className="font-mono text-[10px] font-normal text-white/50">{weight}</span>
+                        {name} <span className="font-mono text-[10px] font-normal text-white/60">{weight}</span>
                       </span>
                       <span className="text-[13px] font-medium text-white/60">{use}</span>
                     </li>
