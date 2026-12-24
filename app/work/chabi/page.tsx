@@ -211,7 +211,7 @@ const section = "relative py-[clamp(72px,10vw,136px)]";
  * page's dark violet bands); only the three product moments (cover, design system, final product) are Chabi
  * navy and gold.
  */
-const accentText = "text-[var(--voltage-violet)]";
+const accentText = "text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]";
 /** The home page's dark section background (as on the Case studies and Tools sections). */
 const siteDark =
   "bg-[radial-gradient(ellipse_70%_55%_at_88%_0%,rgba(134,47,231,0.24),transparent_66%),radial-gradient(ellipse_55%_45%_at_6%_34%,rgba(189,143,240,0.09),transparent_70%),linear-gradient(162deg,#171521_0%,#10151e_55%,#191523_100%)]";
@@ -227,7 +227,7 @@ function Mist({ className }: { className: string }) {
 export default function ChabiCaseStudy() {
   return (
     <main
-      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
+      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] case-shell dark:text-[#f4f2fa] dark:selection:bg-[var(--ultra-violet)] dark:selection:text-white selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
       style={caseThemeStyle(chabiTheme)}
     >
       <CaseMotion>
@@ -238,7 +238,7 @@ export default function ChabiCaseStudy() {
           data-float-scope
           data-dock-label="Case study"
         >
-          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[radial-gradient(ellipse_55%_70%_at_78%_72%,color-mix(in_srgb,var(--case-primary)_45%,transparent),transparent_70%),radial-gradient(ellipse_50%_60%_at_6%_0%,color-mix(in_srgb,var(--case-secondary)_24%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-bg)_45%,var(--case-deep))] text-white lg:h-[clamp(600px,calc(88svh-var(--layout-hero-inset)),880px)]">
+          <div className="relative isolate overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 dark:border-white/10 bg-[radial-gradient(ellipse_55%_70%_at_78%_72%,color-mix(in_srgb,var(--case-primary)_45%,transparent),transparent_70%),radial-gradient(ellipse_50%_60%_at_6%_0%,color-mix(in_srgb,var(--case-secondary)_24%,transparent),transparent_70%),linear-gradient(160deg,var(--case-surface),var(--case-bg)_45%,var(--case-deep))] text-white lg:h-[clamp(600px,calc(88svh-var(--layout-hero-inset)),880px)]">
             <span
               className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--case-line)_1px,transparent_1px),linear-gradient(90deg,var(--case-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-50 [mask-image:radial-gradient(ellipse_75%_70%_at_60%_50%,black,transparent)]"
               aria-hidden="true"
@@ -306,7 +306,7 @@ export default function ChabiCaseStudy() {
             <div className="lg:sticky lg:top-24 lg:self-start">
               <SectionHeading index="01" eyebrow="Project overview" id="overview-title" ghost={false} title={<>Project <span className={accentText}>overview.</span></>} />
               <span
-                className="pointer-events-none mt-6 hidden w-fit bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_26%,transparent),color-mix(in_srgb,var(--lavender-mist)_6%,transparent)_80%)] bg-clip-text pr-[0.14em] text-[clamp(9rem,15vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none lg:block"
+                className="pointer-events-none mt-6 hidden w-fit bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_26%,transparent),color-mix(in_srgb,var(--lavender-mist)_6%,transparent)_80%)] dark:bg-[linear-gradient(160deg,color-mix(in_srgb,var(--lavender-mist)_26%,transparent),color-mix(in_srgb,var(--lavender-mist)_4%,transparent)_80%)] bg-clip-text pr-[0.14em] text-[clamp(9rem,15vw,15rem)] leading-[0.8] font-semibold tracking-[-0.1em] text-transparent select-none lg:block"
                 aria-hidden="true"
               >
                 01
@@ -319,8 +319,8 @@ export default function ChabiCaseStudy() {
               </p>
               <dl className="mt-12 grid sm:grid-cols-2 sm:gap-x-10">
                 {overview.map(({ term, detail }) => (
-                  <div className="border-t border-[rgba(17,24,39,0.12)] py-6" key={term} data-reveal>
-                    <dt className={`${label} text-[var(--voltage-violet)]`}>{term}</dt>
+                  <div className="border-t border-[rgba(17,24,39,0.12)] py-6 dark:border-white/10" key={term} data-reveal>
+                    <dt className={`${label} text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]`}>{term}</dt>
                     <dd className="mt-2.5 text-lg leading-snug font-semibold tracking-[-0.025em]">
                       <WithRupee text={detail} />
                     </dd>
@@ -333,7 +333,7 @@ export default function ChabiCaseStudy() {
           {/* My role: what I did, as a process line that draws itself with the scroll. */}
           <div className={`${container} mt-[clamp(56px,8vw,104px)]`}>
             <div
-              className={`relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] ${siteDark} p-[clamp(24px,4vw,56px)] text-white shadow-[0_40px_80px_-40px_rgba(23,21,33,0.7)]`}
+              className={`relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] ${siteDark} p-[clamp(24px,4vw,56px)] text-white shadow-[0_40px_80px_-40px_rgba(23,21,33,0.7)] dark:ring-1 dark:ring-white/10 dark:ring-inset`}
               data-reveal
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -480,7 +480,7 @@ export default function ChabiCaseStudy() {
             <ul className="mt-12 grid gap-5 sm:mt-16 md:grid-cols-3 lg:gap-6">
               {personas.map(({ title, Icon, plan, rhythm, rows }) => (
                 <li
-                  className="group flex flex-col overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-34px_rgba(95,37,158,0.35)] motion-reduce:transition-none"
+                  className="group flex flex-col overflow-hidden rounded-[30px] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.3)] dark:border-white/10 dark:bg-[#1c1728] dark:shadow-[0_30px_60px_-34px_rgba(0,0,0,0.8)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_40px_70px_-34px_rgba(95,37,158,0.35)] motion-reduce:transition-none"
                   key={title}
                   data-reveal
                 >
@@ -533,7 +533,7 @@ export default function ChabiCaseStudy() {
           data-dock-index="04"
         >
           <span
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.16)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_55%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.16)_1px,transparent_1.4px)] dark:bg-[radial-gradient(rgba(255,255,255,0.1)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_55%,black,transparent)]"
             aria-hidden="true"
           />
           <Mist className="bg-[radial-gradient(ellipse_40%_36%_at_100%_0%,color-mix(in_srgb,var(--lavender-mist)_18%,transparent),transparent_70%)]" />
@@ -727,7 +727,7 @@ export default function ChabiCaseStudy() {
               ].map(({ text, place, delay }) => (
                 <span className={`absolute ${place} z-10`} key={text} data-pop>
                   <span
-                    className={`flex items-center gap-2 rounded-full border border-white bg-white/90 px-3.5 py-2 text-[12px] font-semibold text-[var(--midnight-ink)] shadow-[0_16px_34px_-14px_rgba(95,37,158,0.45)] sm:text-[13px] ${floatLoop}`}
+                    className={`flex items-center gap-2 rounded-full border border-white bg-white/90 px-3.5 py-2 text-[12px] font-semibold text-[var(--midnight-ink)] dark:border-white/14 dark:bg-[#231d33]/92 dark:text-[#f4f2fa] dark:shadow-[0_16px_34px_-14px_rgba(0,0,0,0.7)] shadow-[0_16px_34px_-14px_rgba(95,37,158,0.45)] sm:text-[13px] ${floatLoop}`}
                     style={{ animationDelay: delay }}
                   >
                     <span className="size-2 rounded-full bg-[var(--voltage-violet)]" aria-hidden="true" />
@@ -811,14 +811,14 @@ export default function ChabiCaseStudy() {
             </h2>
             <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white dark:bg-white dark:text-[var(--midnight-ink)] dark:hover:bg-[var(--orchid-wash)] dark:hover:text-[var(--midnight-ink)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href={`mailto:${profile.email}`}
               >
                 {profile.email}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold dark:border-white/15 dark:bg-white/[0.06] dark:text-[#f4f2fa] dark:hover:border-[var(--orchid-wash)] dark:hover:text-[var(--orchid-wash)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href="/"
               >
                 <ArrowLeft size={16} aria-hidden="true" />

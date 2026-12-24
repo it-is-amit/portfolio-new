@@ -9,6 +9,7 @@ import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/mot
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { tonePainter } from "@/lib/glass-backdrop";
 import { useTheme } from "@/lib/theme";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { queueIdleTask, whenEngaged, whenIntroDone } from "@/lib/idle";
 
 const icons = {
@@ -51,7 +52,7 @@ export function SectionDock() {
   const [heroDockBackdrop, setHeroDockBackdrop] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const lenis = useLenis();
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const glassRef = useRef<LiquidGlassSurface | null>(null);
   // The dark theme has no light sections, so the dock keeps its dark glass everywhere there.
@@ -267,9 +268,9 @@ export function SectionDock() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[150] flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-4">
-      <nav
+      {/* The glass bar holds two segments: the section links (the <nav>), then, after a divider, the theme switch. */}
+      <div
         ref={navRef}
-        aria-label="Explore portfolio sections"
         className="section-dock pointer-events-auto relative isolate flex max-w-full animate-dock-in items-center gap-1 rounded-full p-1.5 motion-reduce:animate-dock-fade sm:gap-1.5 sm:p-2 max-[400px]:gap-0.5 max-[400px]:p-1"
         data-dock-tone={dockDark ? "dark" : "light"}
       >
@@ -284,30 +285,42 @@ export function SectionDock() {
           ref={pillRef}
           aria-hidden="true"
         />
-        {navigation.map((item) => {
-          const Icon = icons[item.id];
-          const active = activeId === item.id;
-          return (
-            <a
-              className="section-dock__link group relative grid size-11 shrink-0 place-items-center rounded-full text-[var(--dock-icon-color)] outline-none [transition:color_300ms_ease,scale_220ms_var(--ease-spring)] active:scale-[0.93] motion-reduce:transition-none motion-reduce:active:scale-100 hover:text-[var(--dock-icon-hover)] focus-visible:z-10 focus-visible:text-[var(--dock-icon-hover)] focus-visible:ring-2 focus-visible:ring-[var(--dock-icon-hover)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--dock-focus-offset)] active:text-[var(--dock-icon-active)] sm:size-12 max-[400px]:size-10 max-[360px]:size-[38px]"
-              href={`#${item.id}`}
-              key={item.id}
-              data-dock-link={item.id}
-              aria-label={item.label}
-              aria-current={active ? "location" : undefined}
-              title={item.label}
-              onClick={(event) => handleNavigation(event, item.id)}
-            >
-              <span className="section-dock__hover absolute inset-0 rounded-full" aria-hidden="true" />
-              <Icon className="relative z-[1]" size={19} strokeWidth={active ? 2.15 : 1.8} aria-hidden="true" />
-              <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[var(--midnight-ink)] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-white opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
-                {item.label}
-              </span>
-              {active && <span className="section-dock__indicator absolute -bottom-0.5 z-[1] size-1 rounded-full" aria-hidden="true" />}
-            </a>
-          );
-        })}
-      </nav>
+        <nav aria-label="Explore portfolio sections" className="flex items-center gap-1 sm:gap-1.5 max-[400px]:gap-0.5">
+          {navigation.map((item) => {
+            const Icon = icons[item.id];
+            const active = activeId === item.id;
+            return (
+              <a
+                className="section-dock__link group relative grid size-11 shrink-0 place-items-center rounded-full text-[var(--dock-icon-color)] outline-none [transition:color_300ms_ease,scale_220ms_var(--ease-spring)] active:scale-[0.93] motion-reduce:transition-none motion-reduce:active:scale-100 hover:text-[var(--dock-icon-hover)] focus-visible:z-10 focus-visible:text-[var(--dock-icon-hover)] focus-visible:ring-2 focus-visible:ring-[var(--dock-icon-hover)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--dock-focus-offset)] active:text-[var(--dock-icon-active)] sm:size-12 max-[400px]:size-10 max-[360px]:size-[38px]"
+                href={`#${item.id}`}
+                key={item.id}
+                data-dock-link={item.id}
+                aria-label={item.label}
+                aria-current={active ? "location" : undefined}
+                title={item.label}
+                onClick={(event) => handleNavigation(event, item.id)}
+              >
+                <span className="section-dock__hover absolute inset-0 rounded-full" aria-hidden="true" />
+                <Icon className="relative z-[1]" size={19} strokeWidth={active ? 2.15 : 1.8} aria-hidden="true" />
+                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[var(--midnight-ink)] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-white opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none">
+                  {item.label}
+                </span>
+                {active && <span className="section-dock__indicator absolute -bottom-0.5 z-[1] size-1 rounded-full" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </nav>
+        <span className="section-dock__divider mx-1 h-7 w-px shrink-0 sm:mx-1.5 max-[360px]:mx-0.5" aria-hidden="true" />
+        <ThemeToggle
+          className="section-dock__link section-dock__theme group size-11 rounded-full outline-none [transition:color_300ms_ease,scale_220ms_var(--ease-spring)] active:scale-[0.93] motion-reduce:transition-none motion-reduce:active:scale-100 hover:text-[var(--dock-icon-hover)] focus-visible:z-10 focus-visible:text-[var(--dock-icon-hover)] focus-visible:ring-2 focus-visible:ring-[var(--dock-icon-hover)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--dock-focus-offset)] sm:size-12 max-[400px]:size-10 max-[360px]:size-[38px]"
+          iconSize={18}
+        >
+          <span className="section-dock__hover absolute inset-0 rounded-full" aria-hidden="true" />
+          <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-[var(--midnight-ink)] px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-white opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none" aria-hidden="true">
+            {theme === "dark" ? "Light theme" : "Dark theme"}
+          </span>
+        </ThemeToggle>
+      </div>
     </div>
   );
 }

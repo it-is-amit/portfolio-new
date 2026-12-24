@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { House, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { useTheme } from "@/lib/theme";
 
 type Section = { index: string; label: string };
 
@@ -27,6 +29,7 @@ export function CaseDock({ total, name }: CaseDockProps) {
   const barRef = useRef<HTMLSpanElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
   const [section, setSection] = useState<Section | null>(null);
+  const theme = useTheme();
 
   useEffect(() => {
     const bar = barRef.current;
@@ -81,43 +84,51 @@ export function CaseDock({ total, name }: CaseDockProps) {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[150] flex justify-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]">
-      {/* The site's ink-and-violet glass (as the home dock on dark sections), so the case study feels part of the portfolio. */}
-      <nav
-        className="pointer-events-auto flex w-[min(420px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/18 bg-[radial-gradient(ellipse_60%_120%_at_50%_120%,color-mix(in_srgb,var(--voltage-violet)_38%,transparent),transparent_70%),linear-gradient(135deg,color-mix(in_srgb,#1c1530_92%,transparent),color-mix(in_srgb,var(--midnight-ink)_94%,transparent))] p-1.5 text-white shadow-[0_20px_44px_-8px_rgba(17,24,39,0.5),0_0_0_1px_rgba(95,37,158,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl motion-reduce:animate-dock-fade"
-        aria-label="Case study"
-      >
-        <Link className={button} href="/" aria-label="Back to the portfolio home">
-          <House size={19} strokeWidth={1.9} aria-hidden="true" />
-          <span className={tooltip}>Home</span>
-        </Link>
+      {/* The site's ink-and-violet glass (as the home dock on dark sections), so the case study feels part of the portfolio.
+          Two segments on it: the case study controls (<nav>), then, after a divider, the theme switch. */}
+      <div className="pointer-events-auto flex w-[min(476px,100%)] animate-dock-in items-center gap-1 rounded-full border border-white/18 bg-[radial-gradient(ellipse_60%_120%_at_50%_120%,color-mix(in_srgb,var(--voltage-violet)_38%,transparent),transparent_70%),linear-gradient(135deg,color-mix(in_srgb,#1c1530_92%,transparent),color-mix(in_srgb,var(--midnight-ink)_94%,transparent))] p-1.5 text-white shadow-[0_20px_44px_-8px_rgba(17,24,39,0.5),0_0_0_1px_rgba(95,37,158,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl motion-reduce:animate-dock-fade max-[360px]:gap-0.5 max-[360px]:p-1">
+        <nav className="flex min-w-0 flex-1 items-center gap-1 max-[360px]:gap-0.5" aria-label="Case study">
+          <Link className={button} href="/" aria-label="Back to the portfolio home">
+            <House size={19} strokeWidth={1.9} aria-hidden="true" />
+            <span className={tooltip}>Home</span>
+          </Link>
 
-        <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
+          <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
 
-        <div className="min-w-0 flex-1 px-2.5">
-          <p className="flex items-baseline gap-2 leading-none" aria-live="polite">
-            <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--lavender-mist)]">
-              {section?.index && total ? `${section.index}/${pad(total)}` : name}
+          <div className="min-w-0 flex-1 px-2.5">
+            <p className="flex items-baseline gap-2 leading-none" aria-live="polite">
+              <span className="shrink-0 font-mono text-[10px] font-bold tracking-[0.1em] text-[var(--lavender-mist)]">
+                {section?.index && total ? `${section.index}/${pad(total)}` : name}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{section?.label ?? "Case study"}</span>
+              <span className="shrink-0 font-mono text-[10px] font-semibold text-white/60 tabular-nums max-[360px]:hidden" ref={percentRef} aria-hidden="true">
+                0%
+              </span>
+            </p>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/14" role="presentation">
+              <span
+                className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--voltage-violet),var(--lavender-mist))] shadow-[0_0_10px_color-mix(in_srgb,var(--lavender-mist)_60%,transparent)]"
+                ref={barRef}
+              />
             </span>
-            <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-[-0.02em]">{section?.label ?? "Case study"}</span>
-            <span className="shrink-0 font-mono text-[10px] font-semibold text-white/60 tabular-nums" ref={percentRef} aria-hidden="true">
-              0%
-            </span>
-          </p>
-          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/14" role="presentation">
-            <span
-              className="block h-full origin-left scale-x-0 rounded-full bg-[linear-gradient(90deg,var(--voltage-violet),var(--lavender-mist))] shadow-[0_0_10px_color-mix(in_srgb,var(--lavender-mist)_60%,transparent)]"
-              ref={barRef}
-            />
+          </div>
+
+          <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
+
+          <a className={button} href={`mailto:${profile.email}`} aria-label={`Email ${profile.name}`}>
+            <Mail size={19} strokeWidth={1.9} aria-hidden="true" />
+            <span className={tooltip}>Email</span>
+          </a>
+        </nav>
+
+        <span className="mx-1 h-7 w-px shrink-0 bg-white/22 max-[360px]:mx-0.5" aria-hidden="true" />
+
+        <ThemeToggle className={`${button} bg-white/[0.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]`} iconSize={18}>
+          <span className={tooltip} aria-hidden="true">
+            {theme === "dark" ? "Light theme" : "Dark theme"}
           </span>
-        </div>
-
-        <span className="h-7 w-px shrink-0 bg-white/14" aria-hidden="true" />
-
-        <a className={button} href={`mailto:${profile.email}`} aria-label={`Email ${profile.name}`}>
-          <Mail size={19} strokeWidth={1.9} aria-hidden="true" />
-          <span className={tooltip}>Email</span>
-        </a>
-      </nav>
+        </ThemeToggle>
+      </div>
     </div>
   );
 }

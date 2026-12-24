@@ -536,6 +536,23 @@
     }
   }
 
+  /* The theme switch is its own segment: a divider, then a softly filled circle unlike the bare links. */
+  .section-dock__divider {
+    background: var(--dock-icon-color);
+    opacity: 0.18;
+    transition: background-color 280ms ease;
+  }
+
+  .section-dock__theme {
+    background: var(--dock-theme-fill, rgba(17, 24, 39, 0.06));
+    box-shadow: inset 0 0 0 1px var(--dock-theme-ring, rgba(17, 24, 39, 0.08));
+  }
+
+  .section-dock[data-dock-tone="dark"] .section-dock__theme {
+    --dock-theme-fill: rgba(255, 255, 255, 0.07);
+    --dock-theme-ring: rgba(255, 255, 255, 0.12);
+  }
+
   .section-dock__active {
     background: var(--dock-active-wash);
     box-shadow: inset 0 1px 0 var(--dock-active-highlight);
@@ -2645,11 +2662,11 @@
   }
 
   /* ------------------------------------------------------------------
-   * Dark theme (home and 404 only)
+   * Dark theme
    * <html data-theme="dark"> comes from the inline boot script (lib/theme.ts). The light sections
    * (hero, capabilities, journey, contact) switch to the night palette the dark sections already
    * use; Tools & Tech, Case studies and the footer are dark in both themes. Tokens are overridden
-   * only inside .portfolio-shell / .site-404, so the case study pages keep their own palettes.
+   * only inside .portfolio-shell / .site-404 / .case-shell (the case study pages, below).
    * Component colours are mostly `dark:` utilities; the rules here cover the CSS-styled parts.
    * ------------------------------------------------------------------ */
   :root[data-theme="dark"] {
@@ -2667,6 +2684,15 @@
     --text-muted: #a39cba;
     --elevation-low: 0 3px 12px rgba(0, 0, 0, 0.28);
     --elevation-medium: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  /*
+   * Case study pages: their light sections take the same night palette (cards, chips and buttons via
+   * `dark:` utilities). The dark bands, the Chabi navy blocks and the screenshots look the same in both themes.
+   */
+  [data-theme="dark"] .case-shell {
+    --surface-warm: #13111c;
+    --graphite: #a39cba;
   }
 
   [data-theme="dark"] .portfolio-shell :is(.eyebrow, .section-marker__number) {

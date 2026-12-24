@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { SocialIcon, type SocialPlatform } from "@/components/ui/social-icon";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 /** Each network in its own brand colour: GitHub black, LinkedIn blue (dark theme: white and LinkedIn's own dark-mode blue). */
 const socialLinks: Array<{
@@ -102,7 +101,7 @@ export function ProfileNotch() {
       ref={notchRef}
     >
       <div
-        className={`pointer-events-auto flex h-[52px] w-[min(316px,calc(100vw_-_16px))] items-center justify-between rounded-b-[26px] border-x border-b border-white/80 bg-[var(--surface-warm)] px-3 backdrop-blur-xl dark:border-white/10 ${stuck ? "shadow-[0_8px_20px_rgba(17,24,39,0.08)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.4)]" : "shadow-none"}`}
+        className={`pointer-events-auto flex h-[52px] w-[min(280px,calc(100vw_-_16px))] items-center justify-between rounded-b-[26px] border-x border-b border-white/80 bg-[var(--surface-warm)] px-3 backdrop-blur-xl dark:border-white/10 ${stuck ? "shadow-[0_8px_20px_rgba(17,24,39,0.08)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.4)]" : "shadow-none"}`}
         role="group"
         aria-label="Profile and social links"
       >
@@ -131,24 +130,21 @@ export function ProfileNotch() {
 
         <span className="mx-1 h-6 w-px shrink-0 bg-[rgba(95,37,158,0.16)] dark:bg-white/12" aria-hidden="true" />
 
-        <div className="flex shrink-0 items-center gap-0.5">
-          <nav className="flex items-center gap-0.5" aria-label="Social links">
-            {socialLinks.map(({ platform, label, href, iconClass }) => (
-              <a
-                className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none dark:hover:bg-white/10 dark:focus-visible:outline-[var(--lavender-mist)]"
-                href={href}
-                key={platform}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${label} profile (opens in a new tab)`}
-                title={label}
-              >
-                <SocialIcon platform={platform} className={`size-4 ${iconClass}`} />
-              </a>
-            ))}
-          </nav>
-          <ThemeToggle />
-        </div>
+        <nav className="flex shrink-0 items-center gap-0.5" aria-label="Social links">
+          {socialLinks.map(({ platform, label, href, iconClass }) => (
+            <a
+              className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none dark:hover:bg-white/10 dark:focus-visible:outline-[var(--lavender-mist)]"
+              href={href}
+              key={platform}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${label} profile (opens in a new tab)`}
+              title={label}
+            >
+              <SocialIcon platform={platform} className={`size-4 ${iconClass}`} />
+            </a>
+          ))}
+        </nav>
       </div>
     </header>
   );

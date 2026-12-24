@@ -6,13 +6,13 @@ import { THEME_COLORS, THEME_STORAGE_KEY, type Theme } from "@/lib/theme-boot";
 export type { Theme };
 
 /*
- * Light / dark theme for the home page and the 404 page.
+ * Light / dark theme for the whole site (home, case studies, 404).
  *
  * - The choice lives in `data-theme` on <html>. `themeBootScript` (lib/theme-boot) sets it before the
  *   first paint: a saved choice wins, otherwise the system setting (prefers-color-scheme).
  * - Styling: Tailwind's `dark:` variant (declared in globals.css for `[data-theme=dark]`) plus a few
- *   scoped token overrides there. Only `.portfolio-shell` (home) and `.site-404` read them, so the case
- *   study pages keep their own fixed palettes whatever the theme is.
+ *   scoped token overrides there, read only inside `.portfolio-shell` (home), `.case-shell` (case
+ *   studies) and `.site-404`.
  * - Components that need the theme in JS (glass tint, dock tone) read it with `useTheme()`.
  */
 
