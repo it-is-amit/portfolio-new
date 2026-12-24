@@ -8,6 +8,7 @@ import { navigation } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { tonePainter } from "@/lib/glass-backdrop";
+import { useTheme } from "@/lib/theme";
 import { queueIdleTask, whenEngaged, whenIntroDone } from "@/lib/idle";
 
 const icons = {
@@ -53,7 +54,10 @@ export function SectionDock() {
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const glassRef = useRef<LiquidGlassSurface | null>(null);
-  const darkBackdropRef = useRef(darkBackdrop);
+  // The dark theme has no light sections, so the dock keeps its dark glass everywhere there.
+  const theme = useTheme();
+  const dockDark = darkBackdrop || theme === "dark";
+  const darkBackdropRef = useRef(dockDark);
 
   useEffect(() => {
     let mounted = true;
@@ -116,13 +120,13 @@ export function SectionDock() {
   }, []);
 
   useEffect(() => {
-    darkBackdropRef.current = darkBackdrop;
+    darkBackdropRef.current = dockDark;
     const surface = glassRef.current;
     if (!surface) return;
-    surface.update({ tintTone: darkBackdrop ? "dark" : "light" });
+    surface.update({ tintTone: dockDark ? "dark" : "light" });
     // Repaint the backdrop gradient in the new tone.
     surface.refresh();
-  }, [darkBackdrop]);
+  }, [dockDark]);
 
   useEffect(() => {
     const sections = navigation
@@ -149,7 +153,8 @@ export function SectionDock() {
         const darkSurface = Boolean(backdropElement?.closest(darkSelector));
         // The site scrollbar (see scrollbarClassName in app/layout.tsx) matches the surface beside it, mid-screen.
         const besideScrollbar = document.elementFromPoint(window.innerWidth - 24, window.innerHeight / 2);
-        const scrollTone = besideScrollbar?.closest(darkSelector) ? "dark" : "light";
+        const themeDark = document.documentElement.dataset.theme === "dark";
+        const scrollTone = themeDark || besideScrollbar?.closest(darkSelector) ? "dark" : "light";
         const root = document.documentElement;
         if (root.dataset.scrollTone !== scrollTone) {
           root.dataset.scrollTone = scrollTone;
@@ -207,7 +212,7 @@ export function SectionDock() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", updateActiveSection);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, theme]);
 
   // Active pill: one element that glides to the active icon (CSS transition on transform/size).
   // Measured only when the active section changes or the dock resizes, never on scroll.
@@ -266,7 +271,7 @@ export function SectionDock() {
         ref={navRef}
         aria-label="Explore portfolio sections"
         className="section-dock pointer-events-auto relative isolate flex max-w-full animate-dock-in items-center gap-1 rounded-full p-1.5 motion-reduce:animate-dock-fade sm:gap-1.5 sm:p-2 max-[400px]:gap-0.5 max-[400px]:p-1"
-        data-dock-tone={darkBackdrop ? "dark" : "light"}
+        data-dock-tone={dockDark ? "dark" : "light"}
       >
         <span
           className={`section-dock__hero-backdrop${heroDockBackdrop ? " section-dock__hero-backdrop--visible" : ""}`}

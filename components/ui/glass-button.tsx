@@ -11,12 +11,14 @@ import type {
   LiquidGlassBackdropInput,
   LiquidGlassMaterial,
 } from "apple-liquid-glass-webgl";
-import { lightGlassBackdrop } from "@/lib/glass-backdrop";
+import { darkGlassBackdrop, lightGlassBackdrop } from "@/lib/glass-backdrop";
+import { useTheme } from "@/lib/theme";
 import { queueIdleTask, whenEngaged, whenIntroDone, whenNearViewport } from "@/lib/idle";
 
 type GlassButtonBaseProps = {
   children: ReactNode;
   className?: string;
+  /** Glass tint. Defaults to the page theme (light sections are night-toned in the dark theme). */
   tone?: "light" | "dark";
   variant?: "primary" | "secondary";
   size?: "default" | "compact";
@@ -29,7 +31,7 @@ type GlassButtonBaseProps = {
   liveFps?: number;
   /**
    * What the glass refracts. Never the library's DOM-reading `"auto"` (see lib/glass-backdrop):
-   * defaults to the light-section gradient; the hero passes its shader canvas.
+   * defaults to the section gradient of the current theme; the hero passes its shader canvas.
    */
   backdrop?: LiquidGlassBackdropInput;
   /**
@@ -76,14 +78,17 @@ const glassButtonMaterial = {
 export function GlassButton({
   children,
   className = "",
-  tone = "light",
+  tone: toneProp,
   variant = "primary",
   size = "default",
   liveFps,
-  backdrop = lightGlassBackdrop,
+  backdrop: backdropProp,
   liquid = true,
   ...elementProps
 }: GlassButtonProps) {
+  const theme = useTheme();
+  const tone = toneProp ?? theme;
+  const backdrop = backdropProp ?? (theme === "dark" ? darkGlassBackdrop : lightGlassBackdrop);
   const surfaceRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {

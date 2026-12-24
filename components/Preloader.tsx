@@ -131,17 +131,17 @@ export function Preloader({ onReveal }: PreloaderProps) {
     >
       <div
         data-preloader-curtain
-        className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_76%_28%,rgba(173,109,244,0.36),transparent_38%),radial-gradient(circle_at_12%_92%,rgba(173,109,244,0.16),transparent_34%),linear-gradient(135deg,#f1f5f9,#ebdafd_72%)] p-[clamp(22px,5vw,72px)] text-[var(--text)] will-change-transform"
+        className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(circle_at_76%_28%,rgba(173,109,244,0.36),transparent_38%),radial-gradient(circle_at_12%_92%,rgba(173,109,244,0.16),transparent_34%),linear-gradient(135deg,#f1f5f9,#ebdafd_72%)] dark:bg-[radial-gradient(circle_at_76%_28%,rgba(134,47,231,0.34),transparent_38%),radial-gradient(circle_at_12%_92%,rgba(173,109,244,0.12),transparent_34%),linear-gradient(135deg,#13111c,#1f1733_72%)] p-[clamp(22px,5vw,72px)] text-[var(--text)] will-change-transform"
       >
         {/* Curved bottom edge: hangs below the viewport and only shows while the curtain lifts. */}
         <span
           data-preloader-lip
           aria-hidden="true"
-          className="absolute inset-x-0 top-full -mt-px h-[clamp(64px,14vh,150px)] origin-top rounded-b-[50%_100%] bg-[linear-gradient(90deg,#ede2fc,#ebdafd)]"
+          className="absolute inset-x-0 top-full -mt-px h-[clamp(64px,14vh,150px)] origin-top rounded-b-[50%_100%] bg-[linear-gradient(90deg,#ede2fc,#ebdafd)] dark:bg-[linear-gradient(90deg,#1d1630,#1f1733)]"
         />
 
         <div data-preloader-fade className="flex items-start justify-between gap-5">
-          <span className="text-[clamp(22px,2.2vw,30px)] font-bold leading-none tracking-[-0.045em] text-[var(--accent-deep)]">
+          <span className="text-[clamp(22px,2.2vw,30px)] font-bold leading-none tracking-[-0.045em] text-[var(--accent-deep)] dark:text-[var(--orchid-wash)]">
             {profile.name}<span className="text-[var(--lavender-mist)]">.</span>
           </span>
           <span className="pt-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-strong)] sm:text-[10px]">
@@ -159,12 +159,12 @@ export function Preloader({ onReveal }: PreloaderProps) {
             >
               000
             </span>
-            <span className="mt-[0.4em] font-mono text-[13px] text-[var(--accent-deep)] sm:text-[15px]">%</span>
+            <span className="mt-[0.4em] font-mono text-[13px] text-[var(--accent-deep)] dark:text-[var(--orchid-wash)] sm:text-[15px]">%</span>
           </span>
         </div>
 
         <div data-preloader-fade className="grid gap-3.5">
-          <span className="relative block h-px overflow-hidden bg-[rgba(95,37,158,0.14)]">
+          <span className="relative block h-px overflow-hidden bg-[rgba(95,37,158,0.14)] dark:bg-white/10">
             <span
               data-preloader-bar
               suppressHydrationWarning

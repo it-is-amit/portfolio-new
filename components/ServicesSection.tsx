@@ -6,6 +6,7 @@ import { CapabilityPreview } from "@/components/CapabilityPreview";
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { copy, type CapabilityStage } from "@/data/profile";
+import { useTheme } from "@/lib/theme";
 import { clearCssVars, gsap, registerGsapPlugins, revealSectionHeading, ScrollTrigger, seedCssVars } from "@/lib/gsap-client";
 
 /*
@@ -82,6 +83,9 @@ export function ServicesSection() {
   const [skipVisible, setSkipVisible] = useState(false);
   const skipVisibleRef = useRef(false);
   const lenis = useLenis();
+  // The dark theme has no light states, so the skip button always takes its dark style there.
+  const theme = useTheme();
+  const darkSurface = dark || theme === "dark";
   const stage = scrollMode ? scrollStage : 4;
 
   // Skip: glide on to the next section (the build fast-forwards on the way, so the jump stays readable),
@@ -521,7 +525,7 @@ export function ServicesSection() {
 
   return (
     <section
-      className="section-services relative overflow-x-clip text-[var(--midnight-ink)]"
+      className="section-services relative overflow-x-clip text-[var(--midnight-ink)] dark:text-[#f4f2fa]"
       id="what-i-do"
       ref={sectionRef}
       aria-labelledby="services-title"
@@ -545,7 +549,7 @@ export function ServicesSection() {
         >
           {/* Section background: four-state colour journey, ambient light and a faint grid. */}
           <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" data-cap-part="backdrop" aria-hidden="true">
-            <span className="absolute inset-0 bg-[color-mix(in_oklch,#211a39_calc(var(--cap-k3)*100%),color-mix(in_oklab,#efe6fc_calc(var(--cap-k2)*100%),var(--surface-warm)))] opacity-[var(--cap-solid)]" />
+            <span className="absolute inset-0 bg-[color-mix(in_oklch,#211a39_calc(var(--cap-k3)*100%),color-mix(in_oklab,var(--cap-tint)_calc(var(--cap-k2)*100%),var(--surface-warm)))] opacity-[var(--cap-solid)]" />
             {/* Violet tint that peaks mid-way through the dark crossfade, so it passes through violet, not grey. */}
             <span className="absolute inset-0 bg-[var(--ultra-violet)] opacity-[calc(var(--cap-k3)*(1-var(--cap-k3))*1.5*var(--cap-solid))]" />
             {/*
@@ -628,7 +632,7 @@ export function ServicesSection() {
                 // Beside the dock from tablet up; on phones centred just above it.
                 "right-[clamp(16px,3vw,40px)] bottom-[calc(max(14px,env(safe-area-inset-bottom))+15px)]",
                 "max-md:right-1/2 max-md:translate-x-1/2 max-md:bottom-[calc(max(14px,env(safe-area-inset-bottom))+72px)]",
-                dark
+                darkSurface
                   ? "border-white/25 bg-[rgba(17,24,39,0.62)] text-white hover:bg-[rgba(17,24,39,0.82)]"
                   : "border-[rgba(95,37,158,0.16)] bg-white/85 text-[var(--midnight-ink)] hover:bg-white hover:text-[var(--ultra-violet)]",
                 skipVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",

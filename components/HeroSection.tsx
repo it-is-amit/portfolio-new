@@ -5,7 +5,8 @@ import { ArrowDownRight, Download, Star } from "lucide-react";
 import { AwardBadge } from "@/components/ui/award-badge";
 import { GlassButton } from "@/components/ui/glass-button";
 import { Magnetic } from "@/components/ui/magnetic";
-import { heroGlassBackdrop } from "@/lib/glass-backdrop";
+import { heroGlassBackdrop, heroGlassBackdropDark } from "@/lib/glass-backdrop";
+import { useTheme } from "@/lib/theme";
 import { copy, profile } from "@/data/profile";
 import { usePrefersReducedMotion } from "@/components/ui/shader-canvas-utils/motion";
 import { gsap, registerGsapPlugins } from "@/lib/gsap-client";
@@ -15,6 +16,7 @@ type HeroSectionProps = {
 };
 
 export function HeroSection({ introReady }: HeroSectionProps) {
+  const glassBackdrop = useTheme() === "dark" ? heroGlassBackdropDark : heroGlassBackdrop;
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -118,7 +120,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
             </AwardBadge>
             {/* Availability, as stated in the Contact section; jumps there. */}
             <a
-              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/55 px-4 py-2 text-[12px] font-semibold tracking-[0.02em] max-sm:min-h-7 max-sm:py-1 max-sm:tracking-normal min-[380px]:max-sm:gap-1.5 min-[380px]:max-sm:px-2.5 min-[380px]:max-sm:text-[10.5px] max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-[10px] text-[var(--midnight-ink)] shadow-[0_8px_22px_rgba(95,37,158,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-white hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group inline-flex min-h-10 items-center gap-2 rounded-full border border-white/80 bg-white/55 px-4 py-2 text-[12px] font-semibold tracking-[0.02em] max-sm:min-h-7 max-sm:py-1 max-sm:tracking-normal min-[380px]:max-sm:gap-1.5 min-[380px]:max-sm:px-2.5 min-[380px]:max-sm:text-[10.5px] max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-[10px] text-[var(--midnight-ink)] shadow-[0_8px_22px_rgba(95,37,158,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-white hover:bg-white/80 dark:border-white/15 dark:bg-white/[0.07] dark:text-[#f4f2fa] dark:shadow-[0_8px_22px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.1)] dark:hover:border-white/30 dark:hover:bg-white/[0.12] dark:focus-visible:outline-[var(--lavender-mist)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               href="#contact"
             >
               <span className="relative flex size-2 max-sm:size-1.5 shrink-0" aria-hidden="true">
@@ -129,7 +131,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
             </a>
           </div>
           <h1
-            className="mx-auto mt-4 max-w-[1100px] text-center text-[clamp(2.5rem,6vw,6.25rem)] md:max-lg:text-[clamp(3.5rem,9.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.085em] text-[var(--midnight-ink)] normal-case sm:mt-6"
+            className="mx-auto mt-4 max-w-[1100px] text-center text-[clamp(2.5rem,6vw,6.25rem)] md:max-lg:text-[clamp(3.5rem,9.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.085em] text-[var(--midnight-ink)] dark:text-[#f4f2fa] normal-case sm:mt-6"
             id="hero-title"
             ref={titleRef}
             aria-label={profile.hero.headline.join(" ")}
@@ -137,9 +139,9 @@ export function HeroSection({ introReady }: HeroSectionProps) {
             {/* nowrap: never split "Design-minded" at its hyphen; from sm up the role stays on one line too,
                 so the heading reads "Design-minded / Frontend Developer". */}
             <span className="whitespace-nowrap">{profile.hero.headline[0]}</span>{" "}
-            <span className="text-[var(--ultra-violet)] sm:whitespace-nowrap">{profile.hero.headline[1]}</span>
+            <span className="text-[var(--ultra-violet)] dark:text-[var(--lavender-mist)] sm:whitespace-nowrap">{profile.hero.headline[1]}</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-[720px] max-lg:text-balance text-sm font-medium leading-relaxed text-[var(--graphite)] sm:mt-5 sm:text-lg" data-hero-enter>
+          <p className="mx-auto mt-4 max-w-[720px] max-lg:text-balance text-sm font-medium leading-relaxed text-[var(--graphite)] dark:text-[#c9c3da] sm:mt-5 sm:text-lg" data-hero-enter>
             {profile.hero.tagline}
           </p>
           <div className="mx-auto mt-4 flex w-full max-w-[360px] flex-col justify-center gap-2 sm:mt-6 sm:w-auto sm:max-w-none sm:flex-row" data-hero-enter>
@@ -152,7 +154,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
                 variant="primary"
                 className="w-full min-h-10 sm:min-h-11 sm:w-auto"
                 liveFps={10}
-                backdrop={heroGlassBackdrop}
+                backdrop={glassBackdrop}
               >
                 {copy.downloadResume}<Download size={15} aria-hidden="true" />
               </GlassButton>
@@ -162,7 +164,7 @@ export function HeroSection({ introReady }: HeroSectionProps) {
               variant="secondary"
               className="w-full min-h-10 sm:min-h-11 sm:w-auto"
               liveFps={10}
-                backdrop={heroGlassBackdrop}
+                backdrop={glassBackdrop}
             >
               View journey<ArrowDownRight size={16} aria-hidden="true" />
             </GlassButton>

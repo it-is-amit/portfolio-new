@@ -3,16 +3,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 import { SocialIcon, type SocialPlatform } from "@/components/ui/social-icon";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-/** Each network in its own brand colour: GitHub black, LinkedIn blue. */
+/** Each network in its own brand colour: GitHub black, LinkedIn blue (dark theme: white and LinkedIn's own dark-mode blue). */
 const socialLinks: Array<{
   platform: Exclude<SocialPlatform, "instagram">;
   label: string;
   href: string;
   iconClass: string;
 }> = [
-  { platform: "github", label: "GitHub", href: profile.links.github, iconClass: "text-[#181717]" },
-  { platform: "linkedin", label: "LinkedIn", href: profile.links.linkedin, iconClass: "text-[#0A66C2]" },
+  { platform: "github", label: "GitHub", href: profile.links.github, iconClass: "text-[#181717] dark:text-[#f4f2fa]" },
+  { platform: "linkedin", label: "LinkedIn", href: profile.links.linkedin, iconClass: "text-[#0A66C2] dark:text-[#71B7FB]" },
 ];
 
 const profileInitials = profile.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -101,7 +102,7 @@ export function ProfileNotch() {
       ref={notchRef}
     >
       <div
-        className={`pointer-events-auto flex h-[52px] w-[min(280px,calc(100vw_-_16px))] items-center justify-between rounded-b-[26px] border-x border-b border-white/80 bg-[var(--surface-warm)] px-3 backdrop-blur-xl ${stuck ? "shadow-[0_8px_20px_rgba(17,24,39,0.08)]" : "shadow-none"}`}
+        className={`pointer-events-auto flex h-[52px] w-[min(316px,calc(100vw_-_16px))] items-center justify-between rounded-b-[26px] border-x border-b border-white/80 bg-[var(--surface-warm)] px-3 backdrop-blur-xl dark:border-white/10 ${stuck ? "shadow-[0_8px_20px_rgba(17,24,39,0.08)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.4)]" : "shadow-none"}`}
         role="group"
         aria-label="Profile and social links"
       >
@@ -111,7 +112,7 @@ export function ProfileNotch() {
         >
           {/* An SVG <image>, not <img>: glass buttons scrolling under the notch repaint the HTML below them into
               WebGL, and a cross-origin <img> without CORS would taint that canvas. The glass never walks into <svg>. */}
-          <svg className="size-8 shrink-0 overflow-hidden rounded-full border border-white/80 bg-[var(--lavender-field)]" viewBox="0 0 32 32" aria-hidden="true">
+          <svg className="size-8 shrink-0 overflow-hidden rounded-full border border-white/80 bg-[var(--lavender-field)] dark:border-white/15" viewBox="0 0 32 32" aria-hidden="true">
             {/* Initials underneath: the photo covers them once loaded, and they remain if the photo URL stops working. */}
             <text x="16" y="16.5" textAnchor="middle" dominantBaseline="middle" className="fill-[var(--ultra-violet)] text-[12px] font-bold tracking-[-0.04em]">
               {profileInitials}
@@ -119,32 +120,35 @@ export function ProfileNotch() {
             {avatarLoaded ? <image href={profile.avatar} width="32" height="32" preserveAspectRatio="xMidYMid slice" /> : null}
           </svg>
           <span className="flex min-w-0 flex-col items-start gap-0.5">
-            <strong className="text-[13px] font-bold leading-none tracking-[-0.025em] text-[var(--ultra-violet)] sm:text-[14px]">
+            <strong className="text-[13px] font-bold leading-none tracking-[-0.025em] text-[var(--ultra-violet)] dark:text-[var(--orchid-wash)] sm:text-[14px]">
               {profile.name}
             </strong>
-            <span className="text-[9px] font-medium leading-none text-[var(--graphite)]">
+            <span className="text-[9px] font-medium leading-none text-[var(--graphite)] dark:text-[#bdb7d1]">
               {profile.hero.roleLabel}
             </span>
           </span>
         </a>
 
-        <span className="mx-1 h-6 w-px shrink-0 bg-[rgba(95,37,158,0.16)]" aria-hidden="true" />
+        <span className="mx-1 h-6 w-px shrink-0 bg-[rgba(95,37,158,0.16)] dark:bg-white/12" aria-hidden="true" />
 
-        <nav className="flex shrink-0 items-center gap-0.5" aria-label="Social links">
-          {socialLinks.map(({ platform, label, href, iconClass }) => (
-            <a
-              className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
-              href={href}
-              key={platform}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${label} profile (opens in a new tab)`}
-              title={label}
-            >
-              <SocialIcon platform={platform} className={`size-4 ${iconClass}`} />
-            </a>
-          ))}
-        </nav>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <nav className="flex items-center gap-0.5" aria-label="Social links">
+            {socialLinks.map(({ platform, label, href, iconClass }) => (
+              <a
+                className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--graphite)] transition-colors duration-200 hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none dark:hover:bg-white/10 dark:focus-visible:outline-[var(--lavender-mist)]"
+                href={href}
+                key={platform}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} profile (opens in a new tab)`}
+                title={label}
+              >
+                <SocialIcon platform={platform} className={`size-4 ${iconClass}`} />
+              </a>
+            ))}
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

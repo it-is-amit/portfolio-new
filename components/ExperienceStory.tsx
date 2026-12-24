@@ -24,9 +24,10 @@ export function ExperienceStory({ introReady }: ExperienceStoryProps) {
       data-hero-stage
       aria-label="Portfolio introduction"
     >
-      {/* --hero-surface: the card's light tone, a soft lavender a step darker than the page ivory so the card reads as distinct.
+      {/* --hero-surface: the card's light tone, a soft lavender a step darker than the page ivory so the card reads as distinct
+          (dark theme: a deep violet a step lighter than the night page; lib/glass-backdrop mirrors both values).
           The overlay below uses the same colour as rgba (no color-mix: the glass buttons' backdrop parser can't read it). */}
-      <div className="relative isolate h-full min-h-0 w-full overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[var(--hero-surface)] [--hero-surface:#e6dff3]" data-hero-card data-glass-host>
+      <div className="relative isolate h-full min-h-0 w-full overflow-hidden rounded-[clamp(28px,4vw,54px)] border border-white/75 bg-[var(--hero-surface)] [--hero-surface:#e6dff3] dark:border-white/10 dark:[--hero-surface:#1a1527]" data-hero-card data-glass-host>
         <ShaderCanvas
           className="pointer-events-none absolute inset-0 h-full w-full"
           colors={HERO_SHADER_COLORS}
@@ -36,7 +37,7 @@ export function ExperienceStory({ introReady }: ExperienceStoryProps) {
           frozen={!introReady}
         />
         <div
-          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[rgba(230,223,243,0.34)] via-[rgba(230,223,243,0.08)] to-[rgba(230,223,243,0.48)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[rgba(230,223,243,0.34)] via-[rgba(230,223,243,0.08)] to-[rgba(230,223,243,0.48)] dark:from-[rgba(26,21,39,0.3)] dark:via-[rgba(26,21,39,0.06)] dark:to-[rgba(26,21,39,0.55)]"
           aria-hidden="true"
         />
         <HeroSection introReady={introReady} />

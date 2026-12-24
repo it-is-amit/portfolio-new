@@ -67,6 +67,9 @@
   }
 }
 
+/* Dark theme: `dark:` utilities apply under <html data-theme="dark"> (set before first paint; see lib/theme.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --radius-md: var(--shape-radius-md);
   --font-sans: var(--font-bricolage);
@@ -853,6 +856,8 @@
     --cap-ink-soft: color-mix(in oklab, #bdb7d1 calc(var(--cap-k3) * 100%), var(--graphite));
     --cap-accent: color-mix(in oklab, var(--orchid-wash) calc(var(--cap-k3) * 100%), var(--voltage-violet));
     --cap-grid-ink: color-mix(in srgb, var(--pure-white) calc(var(--cap-k3) * 100%), var(--midnight-ink));
+    /* The second (lavender) background state; deep violet in the dark theme. */
+    --cap-tint: #efe6fc;
   }
 
   .cap[data-mode="scroll"] {
@@ -2637,6 +2642,134 @@
       transition-duration: 0.01ms !important;
       transition-delay: 0ms !important;
     }
+  }
+
+  /* ------------------------------------------------------------------
+   * Dark theme (home and 404 only)
+   * <html data-theme="dark"> comes from the inline boot script (lib/theme.ts). The light sections
+   * (hero, capabilities, journey, contact) switch to the night palette the dark sections already
+   * use; Tools & Tech, Case studies and the footer are dark in both themes. Tokens are overridden
+   * only inside .portfolio-shell / .site-404, so the case study pages keep their own palettes.
+   * Component colours are mostly `dark:` utilities; the rules here cover the CSS-styled parts.
+   * ------------------------------------------------------------------ */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #13111c;
+    --text: #f4f2fa;
+  }
+
+  [data-theme="dark"] :is(.portfolio-shell, .site-404) {
+    --surface-warm: #13111c;
+    --muted: #a39cba;
+    --muted-strong: #c9c3da;
+    --text-primary: #f4f2fa;
+    --text-secondary: #c9c3da;
+    --text-muted: #a39cba;
+    --elevation-low: 0 3px 12px rgba(0, 0, 0, 0.28);
+    --elevation-medium: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  [data-theme="dark"] .portfolio-shell :is(.eyebrow, .section-marker__number) {
+    color: var(--orchid-wash);
+  }
+
+  /* Glass buttons (hero, contact): the dark glass in either tone attribute, so the first paint is right too. */
+  [data-theme="dark"] .glass-button {
+    --glass-button-color: #f4f2fa;
+    --glass-button-background-color: rgba(28, 22, 44, 0.5);
+    --glass-button-border: rgba(255, 255, 255, 0.22);
+    --glass-button-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 rgba(173, 109, 244, 0.28);
+    --glass-button-hover-shadow:
+      0 18px 38px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(173, 109, 244, 0.4);
+  }
+
+  [data-theme="dark"] .glass-button[data-glass-variant="primary"] {
+    --glass-button-color: #e7d6fc;
+    --glass-button-background-color: rgba(95, 37, 158, 0.36);
+    --glass-button-border: rgba(189, 143, 240, 0.4);
+  }
+
+  [data-theme="dark"] .glass-button::after {
+    opacity: 0.32;
+  }
+
+  [data-theme="dark"] .glass-button:hover .glass-button__surface,
+  [data-theme="dark"] .glass-button:focus-visible .glass-button__surface {
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  [data-theme="dark"] .glass-button:focus-visible {
+    outline-color: var(--lavender-mist);
+  }
+
+  /* Capabilities: light heading ink from the start; the lavender state becomes a deep violet. */
+  [data-theme="dark"] .cap {
+    --cap-ink: #f4f2fa;
+    --cap-ink-soft: #bdb7d1;
+    --cap-accent: var(--orchid-wash);
+    --cap-grid-ink: var(--pure-white);
+    --cap-tint: #1c1530;
+  }
+
+  /* Journey */
+  [data-theme="dark"] .journey-section {
+    background:
+      radial-gradient(ellipse at 90% 6%, rgba(134, 47, 231, 0.2), transparent 44%),
+      radial-gradient(ellipse at 4% 62%, rgba(173, 109, 244, 0.1), transparent 40%),
+      radial-gradient(ellipse at 70% 100%, rgba(95, 37, 158, 0.22), transparent 46%),
+      linear-gradient(180deg, #13111c 0%, #161222 52%, #181326 100%);
+  }
+
+  [data-theme="dark"] .journey-section .journey-side .section-marker__number,
+  [data-theme="dark"] .journey-section .journey-card__company,
+  [data-theme="dark"] .journey-side__heading .eyebrow {
+    color: var(--orchid-wash);
+  }
+
+  [data-theme="dark"] .journey-side__heading > p:last-child {
+    color: #c9c3da;
+  }
+
+  [data-theme="dark"] .journey-card {
+    border-color: rgba(173, 109, 244, 0.2);
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(173, 109, 244, 0.16), transparent 50%),
+      radial-gradient(ellipse at 0% 100%, rgba(95, 37, 158, 0.2), transparent 55%),
+      linear-gradient(150deg, #231d35 0%, #1e192e 60%, #1a1528 100%);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.36),
+      0 3px 10px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  [data-theme="dark"] .journey-card__connector::before {
+    border-color: #171322;
+  }
+
+  [data-theme="dark"] .journey-card__period {
+    border-color: rgba(189, 143, 240, 0.26);
+    background: rgba(173, 109, 244, 0.14);
+    color: #dcc6f9;
+  }
+
+  [data-theme="dark"] .journey-education-card {
+    border-color: color-mix(in srgb, var(--lavender-mist) 30%, transparent);
+  }
+
+  /* Contact */
+  [data-theme="dark"] .section-contact {
+    background:
+      radial-gradient(ellipse at 92% 12%, rgba(134, 47, 231, 0.26), transparent 40%),
+      radial-gradient(ellipse at 0% 100%, rgba(95, 37, 158, 0.24), transparent 38%),
+      linear-gradient(135deg, #181326, #13111c);
+  }
+
+  /* Section dock: always the dark glass in the dark theme (SectionDock); the focus ring offsets against the night page. */
+  [data-theme="dark"] .section-dock {
+    --dock-focus-offset: #13111c;
   }
 
   /* Journey: a restrained career timeline with a standout education-and-awards grid. */
