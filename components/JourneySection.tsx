@@ -114,7 +114,7 @@ export function JourneySection() {
             <div className="journey-side__heading">
               <p className="eyebrow">{copy.journeyCaption}</p>
               <h2
-                className="mt-2.5 mb-4 text-section-heading font-semibold leading-[0.88] tracking-[-0.09em] text-[var(--midnight-ink)]"
+                className="mt-2.5 mb-4 text-section-heading font-semibold leading-[0.88] tracking-[-0.09em] text-[var(--midnight-ink)] dark:text-[#f4f2fa]"
                 id="journey-title"
                 data-journey-heading
               >

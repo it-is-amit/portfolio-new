@@ -89,7 +89,7 @@ const siteDark =
   "bg-[radial-gradient(ellipse_70%_55%_at_88%_0%,rgba(134,47,231,0.24),transparent_66%),radial-gradient(ellipse_55%_45%_at_6%_34%,rgba(189,143,240,0.09),transparent_70%),linear-gradient(162deg,#171521_0%,#10151e_55%,#191523_100%)]";
 const container = "px-[var(--layout-hero-inset)]";
 const section = "relative py-[clamp(72px,10vw,136px)]";
-const accentText = "text-[var(--voltage-violet)]";
+const accentText = "text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]";
 const label = "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase";
 const floatLoop = "motion-safe:animate-case-float group-data-[offscreen]/float:[animation-play-state:paused]";
 const gridLines =
@@ -106,7 +106,7 @@ function LiveLink({ href, site, onDark = false }: { href: string; site: string; 
       className={
         onDark
           ? "inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[var(--midnight-ink)] transition-[translate,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--lavender-field)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--lavender-mist)] motion-reduce:transition-none"
-          : "inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--midnight-ink)] px-5 text-sm font-semibold text-white transition-[translate,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+          : "inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--midnight-ink)] px-5 text-sm font-semibold text-white dark:bg-white dark:text-[var(--midnight-ink)] dark:hover:bg-[var(--orchid-wash)] dark:hover:text-[var(--midnight-ink)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
       }
       href={href}
       target="_blank"
@@ -122,7 +122,7 @@ function LiveLink({ href, site, onDark = false }: { href: string; site: string; 
 /** Small mono chip: "3 months", "Figma → Next.js". */
 function Chip({ children }: { children: string }) {
   return (
-    <span className="inline-flex min-h-9 items-center rounded-full border border-[rgba(17,24,39,0.12)] bg-white px-3.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[var(--graphite)] uppercase">
+    <span className="inline-flex min-h-9 items-center rounded-full border border-[rgba(17,24,39,0.12)] bg-white px-3.5 font-mono dark:border-white/12 dark:bg-white/[0.06] text-[10px] font-semibold tracking-[0.12em] text-[var(--graphite)] uppercase">
       {children}
     </span>
   );
@@ -133,7 +133,7 @@ function Callout({ text, className, delay }: { text: string; className: string; 
   return (
     <span className={`absolute z-10 ${className}`} data-pop>
       <span
-        className={`flex items-center gap-2 rounded-full border border-white bg-white/92 px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap text-[var(--midnight-ink)] shadow-[0_16px_34px_-14px_rgba(95,37,158,0.5)] sm:text-[13px] ${floatLoop}`}
+        className={`flex items-center gap-2 rounded-full border border-white bg-white/92 px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap text-[var(--midnight-ink)] dark:border-white/14 dark:bg-[#231d33]/92 dark:text-[#f4f2fa] dark:shadow-[0_16px_34px_-14px_rgba(0,0,0,0.7)] shadow-[0_16px_34px_-14px_rgba(95,37,158,0.5)] sm:text-[13px] ${floatLoop}`}
         style={{ animationDelay: delay }}
       >
         <span className="size-2 rounded-full bg-[var(--voltage-violet)]" aria-hidden="true" />
@@ -146,7 +146,7 @@ function Callout({ text, className, delay }: { text: string; className: string; 
 export default function WebsitesCaseStudy() {
   return (
     <main
-      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
+      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] case-shell dark:text-[#f4f2fa] dark:selection:bg-[var(--ultra-violet)] dark:selection:text-white selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
       style={caseThemeStyle(siteCaseTheme)}
     >
       <CaseMotion>
@@ -238,10 +238,10 @@ export default function WebsitesCaseStudy() {
               I <Mark tone="violet">designed both websites in Figma</Mark> and <Mark tone="violet">coded them end to end</Mark>, from the first audit to launch.
             </p>
 
-            <div className="relative mt-[clamp(48px,7vw,88px)] rounded-[clamp(24px,3vw,36px)] border border-white bg-white p-[clamp(22px,3.4vw,44px)] shadow-[0_30px_60px_-34px_rgba(17,24,39,0.28)]" data-reveal>
-              <p className={`${label} text-[var(--voltage-violet)]`}>How I worked</p>
+            <div className="relative mt-[clamp(48px,7vw,88px)] rounded-[clamp(24px,3vw,36px)] border border-white bg-white p-[clamp(22px,3.4vw,44px)] dark:border-white/10 dark:bg-[#1c1728] dark:shadow-[0_30px_60px_-34px_rgba(0,0,0,0.8)] shadow-[0_30px_60px_-34px_rgba(17,24,39,0.28)]" data-reveal>
+              <p className={`${label} text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]`}>How I worked</p>
               <ol className="relative mt-8 grid gap-6 lg:grid-cols-5 lg:gap-4">
-                <span className="absolute bg-[rgba(17,24,39,0.1)] max-lg:top-2 max-lg:bottom-2 max-lg:left-[17px] max-lg:w-px lg:inset-x-[10%] lg:top-[17px] lg:h-px" aria-hidden="true" />
+                <span className="absolute bg-[rgba(17,24,39,0.1)] max-lg dark:bg-white/12:top-2 max-lg:bottom-2 max-lg:left-[17px] max-lg:w-px lg:inset-x-[10%] lg:top-[17px] lg:h-px" aria-hidden="true" />
                 <span
                   className="absolute origin-top bg-[linear-gradient(var(--voltage-violet),var(--lavender-mist))] max-lg:top-2 max-lg:bottom-2 max-lg:left-[17px] max-lg:w-px lg:inset-x-[10%] lg:top-[17px] lg:h-px lg:origin-left lg:bg-[linear-gradient(90deg,var(--voltage-violet),var(--lavender-mist))]"
                   data-progress
@@ -333,7 +333,7 @@ export default function WebsitesCaseStudy() {
           <div className={container}>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
               <div>
-                <p className={`${label} text-[var(--voltage-violet)] sm:text-[11px]`} data-heading>
+                <p className={`${label} text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)] sm:text-[11px]`} data-heading>
                   03 / Revamp 01 · IT services website
                 </p>
                 <h2 className="mt-3 w-fit pr-[0.06em] text-[clamp(3.5rem,10vw,9.5rem)] leading-[0.85] font-semibold tracking-[-0.085em]" id="in-title" data-heading>
@@ -365,9 +365,9 @@ export default function WebsitesCaseStudy() {
 
             <ul className="mt-[clamp(48px,7vw,88px)] grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
               {inChanges.map(({ title, text, Icon }, index) => (
-                <li className="rounded-[26px] border border-white bg-white p-6 shadow-[0_24px_50px_-32px_rgba(17,24,39,0.28)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_34px_60px_-32px_rgba(95,37,158,0.35)] motion-reduce:transition-none" key={title} data-reveal>
+                <li className="rounded-[26px] border border-white bg-white p-6 dark:border-white/10 dark:bg-[#1c1728] dark:shadow-[0_30px_60px_-34px_rgba(0,0,0,0.8)] shadow-[0_24px_50px_-32px_rgba(17,24,39,0.28)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_34px_60px_-32px_rgba(95,37,158,0.35)] motion-reduce:transition-none" key={title} data-reveal>
                   <div className="flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-xl bg-[var(--lavender-field)] text-[var(--ultra-violet)]">
+                    <span className="grid size-11 place-items-center rounded-xl bg-[var(--lavender-field)] text-[var(--ultra-violet)] dark:bg-white/[0.08] dark:text-[var(--orchid-wash)]">
                       <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-[var(--graphite)]">0{index + 1}</span>
@@ -384,7 +384,7 @@ export default function WebsitesCaseStudy() {
         <section className={`${section} group/float isolate overflow-clip pt-0`} id="revamp-com" aria-labelledby="com-title" data-float-scope data-dock-label="Revamp: kriscent.com" data-dock-index="04">
           <div className={`${container} grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-[clamp(40px,5vw,96px)]`}>
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <p className={`${label} text-[var(--voltage-violet)] sm:text-[11px]`} data-heading>
+              <p className={`${label} text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)] sm:text-[11px]`} data-heading>
                 04 / Revamp 02 · Ready-made software website
               </p>
               <h2 className="mt-3 w-fit pr-[0.06em] text-[clamp(3rem,7vw,7rem)] leading-[0.85] font-semibold tracking-[-0.085em]" id="com-title" data-heading>
@@ -415,10 +415,10 @@ export default function WebsitesCaseStudy() {
 
             <div className="relative">
               <div
-                className="relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] bg-[radial-gradient(ellipse_70%_60%_at_80%_10%,rgba(255,255,255,0.7),transparent_70%),linear-gradient(150deg,var(--lavender-field),#d9bff8_60%,var(--orchid-wash))] px-[clamp(18px,4vw,56px)] py-[clamp(48px,7vw,96px)]"
+                className="relative isolate overflow-hidden rounded-[clamp(26px,3.4vw,44px)] dark:bg-[radial-gradient(ellipse_70%_60%_at_80%_10%,rgba(189,143,240,0.22),transparent_70%),linear-gradient(150deg,#2b2045,#221a37_60%,#1a1528)] dark:ring-1 dark:ring-white/10 dark:ring-inset bg-[radial-gradient(ellipse_70%_60%_at_80%_10%,rgba(255,255,255,0.7),transparent_70%),linear-gradient(150deg,var(--lavender-field),#d9bff8_60%,var(--orchid-wash))] px-[clamp(18px,4vw,56px)] py-[clamp(48px,7vw,96px)]"
                 data-reveal
               >
-                <span className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(95,37,158,0.18)_1px,transparent_1.4px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" aria-hidden="true" />
+                <span className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(95,37,158,0.18)_1px,transparent_1.4px)] dark:bg-[radial-gradient(rgba(189,143,240,0.2)_1px,transparent_1.4px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" aria-hidden="true" />
                 <div className="relative mx-auto -rotate-[1.5deg]">
                   <BrowserFrame
                     src={comHome}
@@ -437,7 +437,7 @@ export default function WebsitesCaseStudy() {
         {/* 05 Designed in Figma: the board, small, just to show the work. */}
         <section className={`${section} isolate overflow-clip`} aria-labelledby="figma-title" data-dock-label="Designed in Figma" data-dock-index="05">
           <span
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.14)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_55%,black,transparent)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,24,39,0.14)_1px,transparent_1.4px)] dark:bg-[radial-gradient(rgba(255,255,255,0.1)_1px,transparent_1.4px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_55%,black,transparent)]"
             aria-hidden="true"
           />
           <div className={container}>
@@ -517,14 +517,14 @@ export default function WebsitesCaseStudy() {
             </h2>
             <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white dark:bg-white dark:text-[var(--midnight-ink)] dark:hover:bg-[var(--orchid-wash)] dark:hover:text-[var(--midnight-ink)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href={`mailto:${profile.email}`}
               >
                 {profile.email}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold dark:border-white/15 dark:bg-white/[0.06] dark:text-[#f4f2fa] dark:hover:border-[var(--orchid-wash)] dark:hover:text-[var(--orchid-wash)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href="/"
               >
                 <ArrowLeft size={16} aria-hidden="true" />

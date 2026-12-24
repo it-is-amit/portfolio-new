@@ -27,7 +27,7 @@ export function CanvasFrame({ src, alt, label, step, sizes, className }: CanvasF
           {label}
         </figcaption>
       ) : null}
-      <div className="overflow-hidden rounded-[clamp(14px,1.6vw,20px)] border border-black/10 bg-[#3a3a3a] shadow-[0_24px_50px_-28px_rgba(17,24,39,0.55)] transition-[translate,box-shadow] duration-300 ease-[var(--ease-out)] hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-28px_rgba(95,37,158,0.45)] motion-reduce:transition-none">
+      <div className="overflow-hidden rounded-[clamp(14px,1.6vw,20px)] border border-black/10 bg-[#3a3a3a] dark:border-white/10 shadow-[0_24px_50px_-28px_rgba(17,24,39,0.55)] transition-[translate,box-shadow] duration-300 ease-[var(--ease-out)] hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-28px_rgba(95,37,158,0.45)] motion-reduce:transition-none">
         <div className="flex h-7 items-center gap-2 border-b border-white/10 bg-[#2c2c2c] px-3">
           <span className="flex gap-1" aria-hidden="true">
             <span className="size-2 rounded-full bg-[#ff5f57]" />

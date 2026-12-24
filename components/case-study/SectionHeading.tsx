@@ -24,7 +24,7 @@ type SectionHeadingProps = {
 /**
  * A case study section heading in the home page's language: mono "01 / Label" eyebrow, a large tight
  * display title and a short intro, each rising out of a soft blur (`data-heading`, see CaseMotion).
- * Light sections use the site's violet; dark (Chabi navy) ones use Chabi's gold.
+ * Light sections use the site's violet (orchid in the dark theme); dark (Chabi navy) ones use Chabi's gold.
  */
 export function SectionHeading({
   index,
@@ -56,7 +56,7 @@ export function SectionHeading({
             "right-0",
             onDark
               ? "bg-[linear-gradient(160deg,rgba(255,255,255,0.12),rgba(255,255,255,0.02)_78%)]"
-              : "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_22%,transparent),color-mix(in_srgb,var(--lavender-mist)_5%,transparent)_80%)]",
+              : "bg-[linear-gradient(160deg,color-mix(in_srgb,var(--voltage-violet)_22%,transparent),color-mix(in_srgb,var(--lavender-mist)_5%,transparent)_80%)] dark:bg-[linear-gradient(160deg,color-mix(in_srgb,var(--lavender-mist)_24%,transparent),color-mix(in_srgb,var(--lavender-mist)_4%,transparent)_80%)]",
           )}
           aria-hidden="true"
         >
@@ -67,7 +67,7 @@ export function SectionHeading({
         <p
           className={cn(
             "font-mono text-[10px] font-semibold tracking-[0.14em] uppercase sm:text-[11px]",
-            onDark ? "text-[var(--case-accent)]" : "text-[var(--voltage-violet)]",
+            onDark ? "text-[var(--case-accent)]" : "text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]",
           )}
           data-heading
         >
@@ -77,7 +77,7 @@ export function SectionHeading({
           className={cn(
             "mt-3 max-w-[15ch] text-[clamp(2.75rem,6.6vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.085em] text-balance",
             center && "mx-auto",
-            onDark ? "text-white" : "text-[var(--midnight-ink)]",
+            onDark ? "text-white" : "text-[var(--midnight-ink)] dark:text-[#f4f2fa]",
           )}
           id={id}
           data-heading

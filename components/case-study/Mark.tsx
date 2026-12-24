@@ -4,8 +4,8 @@ import { cn } from "@/components/ui/shader-canvas-utils/cn";
 const tones = {
   /** Chabi gold, for light backgrounds. */
   gold: "[--mark:color-mix(in_srgb,#FFC72C_72%,transparent)]",
-  /** The site's violet, light, for light backgrounds. */
-  violet: "[--mark:color-mix(in_srgb,var(--orchid-wash)_55%,transparent)]",
+  /** The site's violet, light, for light backgrounds (a deeper violet under light text in the dark theme). */
+  violet: "[--mark:color-mix(in_srgb,var(--orchid-wash)_55%,transparent)] dark:[--mark:color-mix(in_srgb,var(--voltage-violet)_60%,transparent)]",
   /** The site's violet, solid, for white text on the dark violet bands. */
   violetSolid: "[--mark:var(--voltage-violet)]",
   /** Chabi's royal blue, solid, for white text inside the Chabi-coloured blocks. */

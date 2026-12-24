@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { profile } from "@/data/profile";
 import { getRequestSiteUrl } from "@/lib/site-url";
 import { preloaderBootScript } from "@/lib/preloader-boot";
+import { themeBootScript } from "@/lib/theme-boot";
 import { bricolage, plexMono } from "./fonts";
 import "./globals.css";
 
@@ -45,13 +46,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
-  themeColor: "#F1F5F9",
+  // The real theme is chosen before first paint (lib/theme); these follow the system setting until then.
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F1F5F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#13111C" },
+  ],
 };
 
 /**
  * Site scrollbar: a slim violet pill on the page ivory that turns lavender-on-ink over the dark
- * sections (SectionDock sets `data-scroll-tone` on <html> from the same check it uses for its glass).
+ * sections (SectionDock sets `data-scroll-tone` on <html> from the same check it uses for its glass),
+ * and everywhere in the dark theme (`data-theme`, so it is right before hydration too).
  * Chromium/Safari use the ::-webkit-scrollbar parts; Firefox (no ::-webkit-scrollbar) gets
  * scrollbar-width/scrollbar-color instead, since setting those would disable the parts in Chromium.
  */
@@ -64,17 +70,22 @@ const scrollbarClassName = [
   "data-[scroll-tone=dark]:[&::-webkit-scrollbar-track]:bg-[#13111c]",
   "data-[scroll-tone=dark]:[&::-webkit-scrollbar-thumb]:bg-[linear-gradient(180deg,var(--orchid-wash),var(--lavender-mist))]",
   "data-[scroll-tone=dark]:[&::-webkit-scrollbar-thumb:hover]:bg-[linear-gradient(180deg,#d7b9f8,var(--orchid-wash))]",
+  "data-[theme=dark]:[&::-webkit-scrollbar-track]:bg-[#13111c]",
+  "data-[theme=dark]:[&::-webkit-scrollbar-thumb]:bg-[linear-gradient(180deg,var(--orchid-wash),var(--lavender-mist))]",
+  "data-[theme=dark]:[&::-webkit-scrollbar-thumb:hover]:bg-[linear-gradient(180deg,#d7b9f8,var(--orchid-wash))]",
   "supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin]",
   "supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:var(--voltage-violet)_var(--surface-warm)]",
   "supports-[not_selector(::-webkit-scrollbar)]:data-[scroll-tone=dark]:[scrollbar-color:var(--lavender-mist)_#13111c]",
+  "supports-[not_selector(::-webkit-scrollbar)]:data-[theme=dark]:[scrollbar-color:var(--lavender-mist)_#13111c]",
 ].join(" ");
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // suppressHydrationWarning: the inline preloader script sets `data-preloader` on <html> before hydration.
+    // suppressHydrationWarning: the inline scripts set `data-theme` and `data-preloader` on <html> before hydration.
     <html lang="en" className={`${bricolage.variable} ${plexMono.variable} ${scrollbarClassName}`} suppressHydrationWarning>
       <head>
-        {/* Runs before the first paint so the intro loader shows from the very first frame. */}
+        {/* Run before the first paint: the saved / system theme (no light flash), and the intro loader from the very first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
       </head>
       <body>

@@ -49,7 +49,7 @@ const siteDark =
   "bg-[radial-gradient(ellipse_70%_55%_at_88%_0%,rgba(134,47,231,0.24),transparent_66%),radial-gradient(ellipse_55%_45%_at_6%_34%,rgba(189,143,240,0.09),transparent_70%),linear-gradient(162deg,#171521_0%,#10151e_55%,#191523_100%)]";
 const container = "px-[var(--layout-hero-inset)]";
 const section = "relative py-[clamp(72px,10vw,136px)]";
-const accentText = "text-[var(--voltage-violet)]";
+const accentText = "text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]";
 const label = "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase";
 /** Looping CSS animations pause while their section is off screen (CaseMotion sets data-offscreen). */
 const paused = "group-data-[offscreen]/float:[animation-play-state:paused]";
@@ -68,7 +68,7 @@ function Chip({ children, onDark = false }: { children: string; onDark?: boolean
       className={
         onDark
           ? "inline-flex min-h-9 items-center rounded-full border border-white/15 bg-white/[0.07] px-3.5 text-[13px] font-semibold text-white/85"
-          : "inline-flex min-h-9 items-center rounded-full border border-[rgba(17,24,39,0.1)] bg-[var(--surface-warm)] px-3.5 text-[13px] font-semibold text-[var(--midnight-ink)]"
+          : "inline-flex min-h-9 items-center rounded-full border border-[rgba(17,24,39,0.1)] bg-[var(--surface-warm)] px-3.5 text-[13px] font-semibold text-[var(--midnight-ink)] dark:border-white/12 dark:bg-white/[0.06] dark:text-[#e4dff0]"
       }
     >
       {children}
@@ -233,7 +233,7 @@ const shipped = ["Plant and industry logins", "Roles and permissions", "Live sen
 export default function OcemsCaseStudy() {
   return (
     <main
-      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
+      className="relative isolate min-h-svh overflow-x-clip bg-[var(--surface-warm)] pb-24 text-[var(--midnight-ink)] case-shell dark:text-[#f4f2fa] dark:selection:bg-[var(--ultra-violet)] dark:selection:text-white selection:bg-[var(--lavender-field)] selection:text-[var(--midnight-ink)]"
       style={caseThemeStyle(siteCaseTheme)}
     >
       <CaseMotion>
@@ -312,7 +312,7 @@ export default function OcemsCaseStudy() {
               title={<>About the <span className={accentText}>project.</span></>}
               intro="OCEMS is a monitoring and management web app for effluent treatment plants. Plant staff and the industries they serve each log in to their own side of it."
             />
-            <dl className="mt-12 grid overflow-hidden rounded-[clamp(24px,3vw,36px)] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.28)] sm:mt-16" data-reveal>
+            <dl className="mt-12 grid overflow-hidden rounded-[clamp(24px,3vw,36px)] border border-white bg-white shadow-[0_30px_60px_-34px_rgba(17,24,39,0.28)] dark:border-white/10 dark:bg-[#1c1728] dark:shadow-[0_30px_60px_-34px_rgba(0,0,0,0.8)] sm:mt-16" data-reveal>
               {[
                 {
                   term: "My role",
@@ -325,8 +325,8 @@ export default function OcemsCaseStudy() {
                 { term: "Built with", detail: <div className="flex flex-wrap gap-2">{stack.map((item) => <Chip key={item}>{item}</Chip>)}</div> },
                 { term: "Modules", detail: <div className="flex flex-wrap gap-2">{modules.map((item) => <Chip key={item}>{item}</Chip>)}</div> },
               ].map(({ term, detail }, index) => (
-                <div className={`grid gap-3 p-[clamp(20px,3vw,36px)] md:grid-cols-[180px_minmax(0,1fr)] md:items-center md:gap-8 ${index > 0 ? "border-t border-[rgba(17,24,39,0.08)]" : ""}`} key={term}>
-                  <dt className={`${label} text-[var(--voltage-violet)]`}>{term}</dt>
+                <div className={`grid gap-3 p-[clamp(20px,3vw,36px)] md:grid-cols-[180px_minmax(0,1fr)] md:items-center md:gap-8 ${index > 0 ? "border-t border-[rgba(17,24,39,0.08)] dark:border-white/8" : ""}`} key={term}>
+                  <dt className={`${label} text-[var(--voltage-violet)] dark:text-[var(--orchid-wash)]`}>{term}</dt>
                   <dd>{detail}</dd>
                 </div>
               ))}
@@ -400,7 +400,7 @@ export default function OcemsCaseStudy() {
               {solutions.map(({ challenge, title, text, used, art }, index) => (
                 <li className="md:sticky" key={title} style={{ top: `calc(clamp(72px, 10vh, 108px) + ${index * 22}px)` }}>
                   <article
-                    className="grid gap-6 rounded-[clamp(24px,3vw,40px)] border border-white bg-white p-[clamp(18px,3vw,40px)] shadow-[0_-20px_50px_-30px_rgba(17,24,39,0.35),0_30px_60px_-34px_rgba(17,24,39,0.28)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12"
+                    className="grid gap-6 rounded-[clamp(24px,3vw,40px)] border border-white bg-white p-[clamp(18px,3vw,40px)] dark:border-white/10 dark:bg-[#1c1728] dark:shadow-[0_30px_60px_-34px_rgba(0,0,0,0.8)] shadow-[0_-20px_50px_-30px_rgba(17,24,39,0.35),0_30px_60px_-34px_rgba(17,24,39,0.28)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12"
                     data-reveal
                   >
                     <div className="lg:py-2">
@@ -478,14 +478,14 @@ export default function OcemsCaseStudy() {
             </h2>
             <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--midnight-ink)] px-6 text-sm font-semibold text-white dark:bg-white dark:text-[var(--midnight-ink)] dark:hover:bg-[var(--orchid-wash)] dark:hover:text-[var(--midnight-ink)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,box-shadow,background-color] duration-200 hover:-translate-y-px hover:bg-[var(--ultra-violet)] hover:shadow-[0_14px_30px_rgba(95,37,158,0.35)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href={`mailto:${profile.email}`}
               >
                 {profile.email}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <Link
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[rgba(17,24,39,0.14)] bg-white px-6 text-sm font-semibold dark:border-white/15 dark:bg-white/[0.06] dark:text-[#f4f2fa] dark:hover:border-[var(--orchid-wash)] dark:hover:text-[var(--orchid-wash)] dark:focus-visible:outline-[var(--lavender-mist)] transition-[translate,border-color] duration-200 hover:-translate-y-px hover:border-[var(--ultra-violet)] hover:text-[var(--ultra-violet)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--voltage-violet)] motion-reduce:transition-none"
                 href="/"
               >
                 <ArrowLeft size={16} aria-hidden="true" />

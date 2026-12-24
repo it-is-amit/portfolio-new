@@ -40,6 +40,9 @@ export function tonePainter(getTone: () => GlassBackdropTone): LiquidGlassBackdr
 /** Light-section backdrop for glass buttons outside the hero. */
 export const lightGlassBackdrop: LiquidGlassBackdropInput = tonePainter(() => "light");
 
+/** The same sections in the dark theme. */
+export const darkGlassBackdrop: LiquidGlassBackdropInput = tonePainter(() => "dark");
+
 /**
  * Hero buttons: the card colour, the hero's animated shader canvas (the only thing behind them), and
  * the card's light wash at roughly the buttons' height.
@@ -48,4 +51,11 @@ export const heroGlassBackdrop: LiquidGlassBackdropInput = [
   { color: "#e6dff3" },
   "[data-hero-card] > [data-shader-status] > canvas",
   { color: "rgba(230, 223, 243, 0.2)" },
+];
+
+/** Hero buttons in the dark theme: the dark card colour (see ExperienceStory) under the shader. */
+export const heroGlassBackdropDark: LiquidGlassBackdropInput = [
+  { color: "#1a1527" },
+  "[data-hero-card] > [data-shader-status] > canvas",
+  { color: "rgba(26, 21, 39, 0.2)" },
 ];
